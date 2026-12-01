@@ -2,33 +2,53 @@ import { Clock, Tag, AlertCircle, CheckCircle2, Sparkles, ChevronRight, X } from
 import { useState } from "react";
 import { MemberProfileModal } from "../../admin/components/MemberProfileModal";
 import { useUserStore } from "../../../store/useUserStore";
-import { requestTaskClaim } from "../../admin/services/adminService";
+import { requestTaskClaim, fetchMembers } from "../../admin/services/adminService";
 import toast from "react-hot-toast";
-import { fetchMembers } from "../../admin/services/adminService";
 import axiosinstance from "../../../api/axiosInstance";
 import { endPoints } from "../../../api/endpoints";
+import TaskDetailModal from "./TaskDetailModel";
+import EditTaskModal from "./EditTaskModal";
+import { updateTaskStatus as updateTaskStatusApi } from "../services/taskService";
 
 interface TaskListProps {
     tasks: any[];
     loading: boolean;
     error: any;
     onRecommend?: (taskId: string) => void;
+    onStatusChange?: (taskId: string, status: "pending" | "in-progress" | "completed") => Promise<any>;
+    onUpdateTask?: (taskId: string, payload: any) => Promise<any>;
+    onRefresh?: () => Promise<void> | void;
 }
 
-export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) => {
+export const TaskList = ({
+    tasks,
+    loading,
+    error,
+    onRecommend,
+    onStatusChange,
+    onUpdateTask,
+    onRefresh,
+}: TaskListProps) => {
     const user = useUserStore((state) => state.user);
     const [selectedMember, setSelectedMember] = useState<any>(null);
     const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
     const [showProfile, setShowProfile] = useState(false);
     const [allocateTaskId, setAllocateTaskId] = useState<string | undefined>(undefined);
     const [employees, setEmployees] = useState<any[]>([]);
+    const [selectedTask, setSelectedTask] = useState<any>(null);
+    const [isTaskDetailOpen, setIsTaskDetailOpen] = useState(false);
+    const [editingTask, setEditingTask] = useState<any>(null);
+    const [isEditOpen, setIsEditOpen] = useState(false);
+
 
     if (loading) return <div className="text-gray-400 p-4 border border-white/10 bg-white/5 rounded-2xl animate-pulse">Loading tasks...</div>;
     if (error) return <div className="text-red-400 p-4 border border-red-500/30 bg-red-500/10 rounded-2xl">Failed to load tasks.</div>;
 
+    // authController returns `_id`, while TaskList checks `user?.id`!
+    const currentUserId = user?._id || user?.id;
     const visibleTasks = user?.role === 'admin'
-        ? tasks
-        : tasks.filter(t => !t.assignedTo || t.assignedTo._id === user?.id || t.assignedTo.id === user?.id);
+        ? tasks.filter(t => !t.isDeleted)
+        : tasks.filter(t => !t.isDeleted && (!t.assignedTo || t.assignedTo._id === currentUserId || t.assignedTo === currentUserId));
 
     if (visibleTasks.length === 0) return <div className="text-gray-400 p-4 border border-white/10 bg-white/5 rounded-2xl text-center">No tasks available matching your criteria.</div>;
 
@@ -68,16 +88,48 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
             });
             toast.success("Task Allocated successfully!");
             setAllocateTaskId(undefined);
-            window.location.reload();
+            if (onRefresh) {
+                await onRefresh();
+            } else {
+                window.location.reload();
+            }
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to allocate task.");
         }
     }
 
+    const handleTaskStatusChange = async (
+        taskId: string,
+        status: "pending" | "in-progress" | "completed"
+    ) => {
+        const updatedTask = onStatusChange
+            ? await onStatusChange(taskId, status)
+            : await updateTaskStatusApi(taskId, status);
+
+        if (updatedTask) {
+            setSelectedTask(updatedTask);
+        }
+        if (!onStatusChange && onRefresh) {
+            await onRefresh();
+        }
+    };
+
+    const activeSelectedTask =
+        tasks.find((t) => t._id === selectedTask?._id) || selectedTask;
+
+    const canUpdateSelectedTaskStatus = Boolean(
+        activeSelectedTask?.assignedTo &&
+            (activeSelectedTask.assignedTo._id === currentUserId ||
+                activeSelectedTask.assignedTo === currentUserId)
+    );
+
     return (
         <div className="flex flex-col gap-4 mt-4">
             {visibleTasks.map((task: any) => (
-                <div key={task._id} className="p-5 border w-500 transition-colors rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/5 border-white/10 hover:bg-white/10 w-full">
+                <div onClick={() => {
+                    setSelectedTask(task);
+                    setIsTaskDetailOpen(true);
+                }} key={task._id} className="p-5 border w-500 transition-colors rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/5 border-white/10 hover:bg-white/10 w-full cursor-pointer">
                     <div className="flex-1 w-full">
                         <div className="flex items-center gap-3 mb-2">
                             <h3 className={`font-bold text-lg ${user?.role === 'admin' ? 'text-white' : 'text-gray-400'}`}>{task.title}</h3>
@@ -109,7 +161,10 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
                             Status: <span className="capitalize font-medium">{task.status || "pending"}</span>
                             {user?.role === 'admin' && task.status === 'pending' && (
                                 <button
-                                    onClick={() => handleAllocate(task._id)}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleAllocate(task._id);
+                                    }}
                                     className="ml-2 px-2.5 py-0.5 text-xs font-semibold rounded-lg bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/30 transition-colors"
                                 >
                                     Allocate
@@ -126,7 +181,12 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
                                 <span className="font-medium text-xs truncate max-w-[100px] text-gray-300">{task.assignedTo.name}</span>
                                 {user?.role === 'admin' && (
                                     <button
-                                        onClick={() => { setSelectedMember(task.assignedTo); setSelectedTaskId(task._id); setShowProfile(true); }}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedMember(task.assignedTo);
+                                            setSelectedTaskId(task._id);
+                                            setShowProfile(true);
+                                        }}
                                         className="p-1 rounded transition-colors text-gray-400 hover:bg-gray-400/20"
                                     >
                                         <ChevronRight size={14} />
@@ -137,7 +197,10 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
                             user?.role === 'employee' && (
                                 <div className="flex flex-col items-end gap-2 w-full">
                                     <button
-                                        onClick={() => handleRequest(task._id)}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleRequest(task._id);
+                                        }}
                                         className="text-xs flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-lg transition-colors border border-indigo-500/50 shadow-lg shadow-indigo-500/20 font-bold"
                                     >
                                         <CheckCircle2 size={14} /> Request Claim
@@ -147,7 +210,10 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
                                         <span className="text-xs text-gray-500 italic">Unassigned</span>
                                         {onRecommend && (
                                             <button
-                                                onClick={() => onRecommend(task._id)}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onRecommend(task._id);
+                                                }}
                                                 className="text-[10px] flex items-center gap-1.5 bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-400 px-3 py-1.5 rounded-lg transition-all border border-cyan-500/30 font-bold uppercase tracking-wider"
                                             >
                                                 <Sparkles size={12} /> Recommended
@@ -166,6 +232,49 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
                 onClose={() => setShowProfile(false)}
                 member={selectedMember}
                 taskId={selectedTaskId}
+            />
+
+            <TaskDetailModal
+                isOpen={isTaskDetailOpen}
+                onClose={() => setIsTaskDetailOpen(false)}
+                task={activeSelectedTask}
+                isAdmin={user?.role === "admin"}
+                canUpdateStatus={canUpdateSelectedTaskStatus}
+                onEdit={(taskToEdit) => {
+                    setEditingTask(taskToEdit);
+                    setIsEditOpen(true);
+                }}
+                onReassign={(taskToReassign) => {
+                    setIsTaskDetailOpen(false);
+                    handleAllocate(taskToReassign._id);
+                }}
+                onStatusChange={handleTaskStatusChange}
+                onTaskDeleted={async () => {
+                    setSelectedTask(null);
+                    if (onRefresh) {
+                        await onRefresh();
+                    } else {
+                        window.location.reload();
+                    }
+                }}
+            />
+
+            <EditTaskModal
+                isOpen={isEditOpen}
+                onClose={() => {
+                    setIsEditOpen(false);
+                    setEditingTask(null);
+                }}
+                task={editingTask}
+                onSave={onUpdateTask}
+                onUpdated={async (updatedTask) => {
+                    if (updatedTask) {
+                        setSelectedTask(updatedTask);
+                    }
+                    if (!onUpdateTask && onRefresh) {
+                        await onRefresh();
+                    }
+                }}
             />
 
             {allocateTaskId && (

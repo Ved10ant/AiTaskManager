@@ -24,7 +24,7 @@ const DashboardPage = () => {
     }
 
     const user = useUserStore((state) => state.user);
-    const { tasks, loading, error } = useTasks();
+    const { tasks, loading, error, loadData, updateTask, updateTaskStatus } = useTasks();
 
     const pendingTasks = tasks.filter(t => t.status !== 'completed').length;
     const completedTasks = tasks.filter(t => t.status === 'completed').length;
@@ -92,7 +92,15 @@ const DashboardPage = () => {
             {
                 user?.role === 'employee' && (
                     <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[2fr_1.2fr] gap-6 mt-8">
-                        <TaskList tasks={tasks} loading={loading} error={error} onRecommend={handleRecommend} />
+                        <TaskList
+                            tasks={tasks}
+                            loading={loading}
+                            error={error}
+                            onRecommend={handleRecommend}
+                            onStatusChange={updateTaskStatus}
+                            onUpdateTask={updateTask}
+                            onRefresh={loadData}
+                        />
                     </div>
                 )
             }

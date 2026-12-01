@@ -25,12 +25,29 @@ export const allocateTask = async (req, res) => {
             const employee = await User.findById(candidateId);
             if (!employee) return res.status(404).json({ message: "Employee not found or invalid candidate" });
 
+            const previousAssigneeId = task.assignedTo?.toString();
+            const isReassignment = previousAssigneeId && previousAssigneeId !== employee._id.toString();
+
+            if (isReassignment && task.status !== "completed") {
+                const previousEmployee = await User.findById(previousAssigneeId);
+                if (previousEmployee) {
+                    previousEmployee.currentWorkload = Math.max(0, (previousEmployee.currentWorkload || 0) - 1);
+                    await previousEmployee.save();
+                }
+            }
+
             task.assignedTo = employee._id;
-            task.status = "in-progress";
+            if (task.status === "pending") {
+                task.status = "in-progress";
+            }
             await task.save();
 
-            employee.currentWorkload = (employee.currentWorkload || 0) + 1;
-            await employee.save();
+            if (previousAssigneeId !== employee._id.toString()) {
+                employee.currentWorkload = (employee.currentWorkload || 0) + 1;
+                await employee.save();
+            }
+
+            const populatedTask = await Task.findById(task._id).populate("assignedTo", "name email skills");
 
             if (req.io) {
                 req.io.emit("notification", {
@@ -42,7 +59,7 @@ export const allocateTask = async (req, res) => {
 
             return res.status(200).json({
                 message: "Confirmation Successful! Task Assigned.",
-                task
+                task: populatedTask
             });
         }
 

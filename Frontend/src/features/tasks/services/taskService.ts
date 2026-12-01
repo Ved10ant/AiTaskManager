@@ -20,3 +20,8 @@ export const deleteTask = async (id: string) => {
     const res = await axiosinstance.delete(`${endPoints.tasks}/${id}`)
     return res.data
 }
+
+export const updateTaskStatus = async (id: string, status: "pending" | "in-progress" | "completed") => {
+    const res = await axiosinstance.put(`${endPoints.tasks}/${id}/status`, { status });
+    return res.data;
+};

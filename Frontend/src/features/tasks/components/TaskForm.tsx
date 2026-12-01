@@ -1,40 +1,93 @@
 import { useState } from "react";
-import { PlusCircle, Sparkles } from "lucide-react";
+import { PlusCircle, Save, Sparkles } from "lucide-react";
 
-interface TaskFormProps {
-    onSubmit: (payload: any) => Promise<void>;
-    creating: boolean;
+export interface TaskFormValues {
+    title: string;
+    description: string;
+    requiredSkills: string[];
+    deadline: string;
+    priority: string;
+    status?: string;
 }
 
-export const TaskForm = ({ onSubmit, creating }: TaskFormProps) => {
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
-    const [requiredSkills, setRequiredSkills] = useState("");
-    const [deadline, setDeadline] = useState("");
-    const [priority, setPriority] = useState("medium");
+interface TaskFormInitialData {
+    _id?: string;
+    id?: string;
+    title?: string;
+    description?: string;
+    requiredSkills?: string[];
+    deadline?: string;
+    priority?: string;
+    status?: string;
+}
+
+interface TaskFormProps {
+    onSubmit: (payload: TaskFormValues) => Promise<void>;
+    creating: boolean;
+    initialData?: TaskFormInitialData | null;
+    mode?: "create" | "edit";
+    onCancel?: () => void;
+}
+
+const formatDateInput = (value?: string) => {
+    if (!value) return "";
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString().split("T")[0];
+};
+
+export const TaskForm = ({
+    onSubmit,
+    creating,
+    initialData,
+    mode = "create",
+    onCancel,
+}: TaskFormProps) => {
+    const isEdit = mode === "edit";
+    const [title, setTitle] = useState<string>(initialData?.title || "");
+    const [description, setDescription] = useState<string>(initialData?.description || "");
+    const [requiredSkills, setRequiredSkills] = useState<string>(
+        Array.isArray(initialData?.requiredSkills) ? initialData.requiredSkills.join(", ") : ""
+    );
+    const [deadline, setDeadline] = useState<string>(formatDateInput(initialData?.deadline));
+    const [priority, setPriority] = useState<string>((initialData?.priority || "medium").toLowerCase());
+    const [status, setStatus] = useState<string>((initialData?.status || "pending").toLowerCase());
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const payload = {
-            title,
-            description,
-            requiredSkills: requiredSkills.split(",").map((s) => s.trim()).filter(Boolean),
+        const payload: TaskFormValues = {
+            title: title.trim(),
+            description: description.trim(),
+            requiredSkills: requiredSkills.split(",").map((s: string) => s.trim()).filter(Boolean),
             deadline,
             priority,
         };
+        if (isEdit) {
+            payload.status = status;
+        }
         await onSubmit(payload);
-        setTitle("");
-        setDescription("");
-        setRequiredSkills("");
-        setDeadline("");
-        setPriority("medium");
+        if (!isEdit) {
+            setTitle("");
+            setDescription("");
+            setRequiredSkills("");
+            setDeadline("");
+            setPriority("medium");
+        }
     };
 
     return (
-        <form onSubmit={handleSubmit} className="bg-white/5 backdrop-blur-md border border-white/10 p-6 rounded-2xl space-y-4 shadow-xl">
-            <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <PlusCircle className="text-cyan-400" /> New Task
-            </h2>
+        <form
+            onSubmit={handleSubmit}
+            className={
+                isEdit
+                    ? "space-y-4"
+                    : "bg-white/5 backdrop-blur-md border border-white/10 p-6 rounded-2xl space-y-4 shadow-xl"
+            }
+        >
+            {!isEdit && (
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <PlusCircle className="text-cyan-400" /> New Task
+                </h2>
+            )}
             <div className="grid grid-cols-1 gap-4">
                 <input
                     required
@@ -51,16 +104,16 @@ export const TaskForm = ({ onSubmit, creating }: TaskFormProps) => {
                     className="w-full bg-black/30 border border-white/10 text-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
                 />
             </div>
-            
+
             <textarea
                 required
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Detailed description..."
-                rows={3}
+                rows={isEdit ? 4 : 3}
                 className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-500"
             />
-            
+
             <div className="grid grid-cols-1 gap-4">
                 <input
                     required
@@ -69,25 +122,62 @@ export const TaskForm = ({ onSubmit, creating }: TaskFormProps) => {
                     placeholder="Required skills (e.g. React, Node)"
                     className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-500"
                 />
-                <select 
-                    value={priority} 
-                    onChange={(e) => setPriority(e.target.value)} 
-                    className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
-                    style={{ backgroundColor: "#1e1b4b" }}
-                >
-                    <option value="low">Low Priority</option>
-                    <option value="medium">Medium Priority</option>
-                    <option value="high">High Priority</option>
-                </select>
+                <div className={`grid gap-4 ${isEdit ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
+                    <select
+                        value={priority}
+                        onChange={(e) => setPriority(e.target.value)}
+                        className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                        style={{ backgroundColor: "#1e1b4b" }}
+                    >
+                        <option value="low">Low Priority</option>
+                        <option value="medium">Medium Priority</option>
+                        <option value="high">High Priority</option>
+                    </select>
+
+                    {isEdit && (
+                        <select
+                            value={status}
+                            onChange={(e) => setStatus(e.target.value)}
+                            className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                            style={{ backgroundColor: "#1e1b4b" }}
+                        >
+                            <option value="pending">Pending</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    )}
+                </div>
             </div>
 
-            <div className="pt-2 flex justify-end">
-                <button 
-                    type="submit" 
-                    disabled={creating} 
-                    className="w-full py-3 bg-gradient-to-r from-cyan-500 to-purple-600 text-white rounded-xl font-bold hover:opacity-90 active:scale-95 transition-all shadow-lg flex justify-center items-center gap-2 disabled:opacity-50"
+            <div className={`pt-2 flex gap-3 ${isEdit ? "justify-end" : ""}`}>
+                {isEdit && onCancel && (
+                    <button
+                        type="button"
+                        onClick={onCancel}
+                        disabled={creating}
+                        className="flex-1 py-3 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 rounded-xl font-bold transition-all disabled:opacity-50"
+                    >
+                        Cancel
+                    </button>
+                )}
+                <button
+                    type="submit"
+                    disabled={creating}
+                    className={`${isEdit ? "flex-[2]" : "w-full"} py-3 bg-gradient-to-r from-cyan-500 to-purple-600 text-white rounded-xl font-bold hover:opacity-90 active:scale-95 transition-all shadow-lg flex justify-center items-center gap-2 disabled:opacity-50`}
                 >
-                    {creating ? "Processing..." : <><Sparkles size={18} /> Allocate Candidate</>}
+                    {creating
+                        ? isEdit
+                            ? "Saving..."
+                            : "Processing..."
+                        : isEdit ? (
+                            <>
+                                <Save size={18} /> Save Changes
+                            </>
+                        ) : (
+                            <>
+                                <Sparkles size={18} /> Allocate Candidate
+                            </>
+                        )}
                 </button>
             </div>
         </form>

@@ -38,8 +38,15 @@ export const useTasks = () => {
     }
 
     const updateTask = async (id: string, payload: any) => {
-        await taskservices.updateTask(id, payload)
+        const updatedTask = await taskservices.updateTask(id, payload)
         await loadData()
+        return updatedTask
+    }
+
+    const updateTaskStatus = async (id: string, status: "pending" | "in-progress" | "completed") => {
+        const updatedTask = await taskservices.updateTaskStatus(id, status)
+        setTasks((prev) => prev.map((t) => (t._id === id ? updatedTask : t)))
+        return updatedTask
     }
 
     const deletTask = async (id: string) => {
@@ -54,6 +61,7 @@ export const useTasks = () => {
         loadData,
         createTask,
         updateTask,
+        updateTaskStatus,
         deletTask
     }
 }

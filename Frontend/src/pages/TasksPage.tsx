@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 import { useUserStore } from "../store/useUserStore";
 
 const TasksPage: React.FC = () => {
-    const { tasks, loading, error, createTask } = useTasks();
+    const { tasks, loading, error, loadData, createTask, updateTask, updateTaskStatus } = useTasks();
     const user = useUserStore((state) => state.user);
     const [creating, setCreating] = useState(false);
     const [selectedTask, setSelectedTask] = useState<any>(null);
@@ -32,10 +32,10 @@ const TasksPage: React.FC = () => {
         }
     };
 
-    const handleAssigned = (updatedTask: any) => {
+    const handleAssigned = async (updatedTask: any) => {
         setSelectedTask(updatedTask);
         setShowBestCandidate(false);
-        window.location.reload();
+        await loadData();
     };
 
     const handleRecommend = async (taskId: string) => {
@@ -83,7 +83,15 @@ const TasksPage: React.FC = () => {
                         <LayoutDashboard className="text-purple-600 dark:text-purple-400" />
                     </h2>
                     <p className="text-gray-400 text-sm mb-4">View and monitor all intelligent assignments globally.</p>
-                    <TaskList tasks={tasks} loading={loading} error={error} onRecommend={handleRecommend} />
+                    <TaskList
+                        tasks={tasks}
+                        loading={loading}
+                        error={error}
+                        onRecommend={handleRecommend}
+                        onStatusChange={updateTaskStatus}
+                        onUpdateTask={updateTask}
+                        onRefresh={loadData}
+                    />
                 </div>
 
                 {user?.role === 'admin' && (

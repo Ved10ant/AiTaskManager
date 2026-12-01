@@ -28,7 +28,22 @@ export const createTask = async (req, res) => {
 
 export const updateTask = async (req, res) => {
     try {
-        const task = await Task.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        const { title, description, requiredSkills, deadline, priority, status } = req.body;
+        const updates = {};
+
+        if (title !== undefined) updates.title = title;
+        if (description !== undefined) updates.description = description;
+        if (requiredSkills !== undefined) updates.requiredSkills = requiredSkills;
+        if (deadline !== undefined) updates.deadline = deadline || null;
+        if (priority !== undefined) updates.priority = priority;
+        if (status !== undefined) updates.status = status;
+
+        const task = await Task.findOneAndUpdate(
+            { _id: req.params.id, isDeleted: false },
+            updates,
+            { new: true, runValidators: true }
+        ).populate("assignedTo", "name email skills");
+
         if (!task) return res.status(404).json({ message: "Task not found" });
         res.json(task);
     } catch (error) {
@@ -38,8 +53,14 @@ export const updateTask = async (req, res) => {
 
 export const deleteTask = async (req, res) => {
     try {
-        const task = await Task.findById(req.params.id);
+        const task = await Task.findById(req.params.id).populate("assignedTo");
         if (!task) return res.status(404).json({ message: "Task not found" });
+
+        if (!task.isDeleted && task.assignedTo && task.status !== "completed") {
+            task.assignedTo.currentWorkload = Math.max(0, (task.assignedTo.currentWorkload || 0) - 1);
+            await task.assignedTo.save();
+        }
+
         task.isDeleted = true;
         await task.save();
         res.json({ message: "Task deleted successfully" });
@@ -50,17 +71,41 @@ export const deleteTask = async (req, res) => {
 
 export const updateTaskStatus = async (req, res) => {
     try {
-        const task = await Task.findById(req.params.id).populate("assignedTo");
+        const { status } = req.body;
+        const allowedStatuses = ["pending", "in-progress", "completed"];
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({ message: "Invalid status value" });
+        }
 
-        if (!task) return res.status(404).json({ message: "Task not found" });
+        const task = await Task.findById(req.params.id).populate("assignedTo", "name email skills currentWorkload performanceScore");
+        if (!task || task.isDeleted) return res.status(404).json({ message: "Task not found" });
 
-        task.status = req.body.status;
+        const isAssignee = task.assignedTo?._id?.toString() === req.user._id.toString();
+        if (req.user.role !== "admin" && !isAssignee) {
+            return res.status(403).json({ message: "Not authorized to update this task status" });
+        }
+
+        const previousStatus = task.status;
+        task.status = status;
         await task.save();
 
-        if (req.body.status === "completed" && task.assignedTo) {
-            task.assignedTo.currentWorkload = Math.max(0, (task.assignedTo.currentWorkload || 0) - 1);
-            task.assignedTo.performanceScore = (task.assignedTo.performanceScore || 0) + 5;
-            await task.assignedTo.save();
+        if (task.assignedTo) {
+            if (previousStatus !== "completed" && status === "completed") {
+                task.assignedTo.currentWorkload = Math.max(0, (task.assignedTo.currentWorkload || 0) - 1);
+                task.assignedTo.performanceScore = Math.min(100, (task.assignedTo.performanceScore || 50) + 5);
+                await task.assignedTo.save();
+            } else if (previousStatus === "completed" && status !== "completed") {
+                task.assignedTo.currentWorkload = (task.assignedTo.currentWorkload || 0) + 1;
+                await task.assignedTo.save();
+            }
+        }
+
+        if (req.io && task.createdBy && task.createdBy.toString() !== req.user._id.toString()) {
+            req.io.emit("notification", {
+                userId: task.createdBy,
+                message: `${req.user.name} updated "${task.title}" to ${status}`,
+                type: "status_update"
+            });
         }
 
         res.json(task);
