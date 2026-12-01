@@ -7,7 +7,7 @@ export const fetchTasks = async () => {
 }
 
 export const createTask = async (payload: any) => {
-    const res = await axiosinstance.post(endPoints.tasks , payload)
+    const res = await axiosinstance.post(endPoints.tasks, payload)
     return res.data
 }
 

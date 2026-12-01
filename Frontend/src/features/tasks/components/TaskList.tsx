@@ -1,9 +1,12 @@
-import { Clock, Tag, AlertCircle, CheckCircle2, Sparkles, ChevronRight } from "lucide-react";
+import { Clock, Tag, AlertCircle, CheckCircle2, Sparkles, ChevronRight, X } from "lucide-react";
 import { useState } from "react";
 import { MemberProfileModal } from "../../admin/components/MemberProfileModal";
 import { useUserStore } from "../../../store/useUserStore";
 import { requestTaskClaim } from "../../admin/services/adminService";
 import toast from "react-hot-toast";
+import { fetchMembers } from "../../admin/services/adminService";
+import axiosinstance from "../../../api/axiosInstance";
+import { endPoints } from "../../../api/endpoints";
 
 interface TaskListProps {
     tasks: any[];
@@ -17,6 +20,8 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
     const [selectedMember, setSelectedMember] = useState<any>(null);
     const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
     const [showProfile, setShowProfile] = useState(false);
+    const [allocateTaskId, setAllocateTaskId] = useState<string | undefined>(undefined);
+    const [employees, setEmployees] = useState<any[]>([]);
 
     if (loading) return <div className="text-gray-400 p-4 border border-white/10 bg-white/5 rounded-2xl animate-pulse">Loading tasks...</div>;
     if (error) return <div className="text-red-400 p-4 border border-red-500/30 bg-red-500/10 rounded-2xl">Failed to load tasks.</div>;
@@ -42,6 +47,30 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
             toast.success("Task request submitted to admin!");
         } catch (error: any) {
             toast.error(error.response?.data?.message || "Failed to submit request.");
+        }
+    }
+
+    const handleAllocate = async (taskId: string) => {
+        try {
+            const data = await fetchMembers();
+            setEmployees(data.filter((m: any) => m.role === "employee"));
+            setAllocateTaskId(taskId);
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to load members");
+        }
+    }
+
+    const handleConfirmAllocation = async (candidateId: string) => {
+        try {
+            await axiosinstance.post(endPoints.assignedTask, {
+                taskid: allocateTaskId,
+                candidateId
+            });
+            toast.success("Task Allocated successfully!");
+            setAllocateTaskId(undefined);
+            window.location.reload();
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || "Failed to allocate task.");
         }
     }
 
@@ -77,8 +106,17 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
                         </span>
                         <span className="flex items-center gap-1 text-gray-400">
                             {task.status === 'completed' ? <CheckCircle2 size={14} className="text-emerald-400" /> : <AlertCircle size={14} className="text-amber-400" />}
-                            Status: <span className="capitalize font-medium">{task.status || 'pending'}</span>
+                            Status: <span className="capitalize font-medium">{task.status || "pending"}</span>
+                            {user?.role === 'admin' && task.status === 'pending' && (
+                                <button
+                                    onClick={() => handleAllocate(task._id)}
+                                    className="ml-2 px-2.5 py-0.5 text-xs font-semibold rounded-lg bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/30 transition-colors"
+                                >
+                                    Allocate
+                                </button>
+                            )}
                         </span>
+
 
                         {task.assignedTo ? (
                             <div className="mt-1 flex items-center gap-2 px-3 py-1 rounded-full border bg-white/10 border-white/10">
@@ -129,6 +167,71 @@ export const TaskList = ({ tasks, loading, error, onRecommend }: TaskListProps) 
                 member={selectedMember}
                 taskId={selectedTaskId}
             />
+
+            {allocateTaskId && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                    <div
+                        onClick={() => setAllocateTaskId(undefined)}
+                        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                    />
+                    <div className="relative w-full max-w-lg bg-gray-950 border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
+                            <h3 className="text-lg font-bold text-white">Select Employee to Allocate</h3>
+                            <button
+                                onClick={() => setAllocateTaskId(undefined)}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+
+                        <div className="p-4 overflow-y-auto flex flex-col gap-3">
+                            {employees.length === 0 ? (
+                                <p className="text-sm text-gray-400 text-center py-6">No employees available.</p>
+                            ) : (
+                                employees.map((emp: any) => (
+                                    <div
+                                        key={emp._id}
+                                        className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                                    >
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="w-9 h-9 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold shrink-0">
+                                                {emp.name?.charAt(0)}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-semibold text-white truncate">{emp.name}</p>
+                                                <p className="text-xs text-gray-400">
+                                                    Workload: {emp.currentWorkload ?? 0} •{" "}
+                                                    <span className="capitalize">{emp.availabilityStatus || "available"}</span>
+                                                </p>
+                                                {emp.skills?.length > 0 && (
+                                                    <div className="flex flex-wrap gap-1 mt-1.5">
+                                                        {emp.skills.map((skill: string, idx: number) => (
+                                                            <span
+                                                                key={idx}
+                                                                className="text-[10px] text-cyan-300 bg-cyan-900/30 px-1.5 py-0.5 rounded"
+                                                            >
+                                                                {skill}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            onClick={() => handleConfirmAllocation(emp._id)}
+                                            className="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-purple-600 text-white hover:opacity-90 transition-opacity"
+                                        >
+                                            Allocate
+                                        </button>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

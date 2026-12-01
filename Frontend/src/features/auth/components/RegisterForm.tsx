@@ -43,9 +43,13 @@ const RegisterForm = () => {
             });
             setAuth(res.user, res.token);
             navigate("/dashboard");
-        } catch (err) {
+        } catch (err: any) {
             console.error(err);
-            alert("Registration failed. Email might already be taken.");
+            const message =
+                err?.response?.data?.message ||
+                err?.message ||
+                "Registration failed. Please try again.";
+            alert(message);
         }
     };
 

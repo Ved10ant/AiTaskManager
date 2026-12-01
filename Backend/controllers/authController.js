@@ -4,7 +4,8 @@ import jwt from "jsonwebtoken";
 export const registerUser = async (req, res) => {
     let { name, email, password, role, skills } = req.body;
 
-    if (email === process.env.LEGITEMATE_USER) {
+    const adminEmail = process.env.LEGITEMATE_USER || process.env.LEGETIMATE_USER;
+    if (adminEmail && email === adminEmail) {
         role = 'admin';
     } else {    
         role = 'employee';
