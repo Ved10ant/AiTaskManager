@@ -23,7 +23,7 @@ import { useUserStore } from '../store/useUserStore';
 import { useThemeStore } from '../store/useThemeStore';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-
+import { updateProfile, changePassword, deleteAccount } from '../features/auth/services/authService';
 /* ────────────────────────────────────────────────────────── */
 /*  Types                                                      */
 /* ────────────────────────────────────────────────────────── */
@@ -33,11 +33,11 @@ type Section = 'profile' | 'appearance' | 'security' | 'notifications' | 'danger
 /*  Sidebar nav items                                          */
 /* ────────────────────────────────────────────────────────── */
 const navItems: { id: Section; label: string; icon: React.ElementType; color: string }[] = [
-  { id: 'profile',       label: 'Profile',       icon: User,         color: 'text-blue-500'   },
-  { id: 'appearance',    label: 'Appearance',    icon: Palette,      color: 'text-purple-500' },
-  { id: 'security',      label: 'Security',      icon: Shield,       color: 'text-green-500'  },
-  { id: 'notifications', label: 'Notifications', icon: Bell,         color: 'text-amber-500'  },
-  { id: 'danger',        label: 'Danger Zone',   icon: AlertTriangle,color: 'text-red-500'    },
+  { id: 'profile', label: 'Profile', icon: User, color: 'text-blue-500' },
+  { id: 'appearance', label: 'Appearance', icon: Palette, color: 'text-purple-500' },
+  { id: 'security', label: 'Security', icon: Shield, color: 'text-green-500' },
+  { id: 'notifications', label: 'Notifications', icon: Bell, color: 'text-amber-500' },
+  { id: 'danger', label: 'Danger Zone', icon: AlertTriangle, color: 'text-red-500' },
 ];
 
 /* ────────────────────────────────────────────────────────── */
@@ -74,14 +74,12 @@ const Toggle: React.FC<{ checked: boolean; onChange: () => void; id: string }> =
     role="switch"
     aria-checked={checked}
     onClick={onChange}
-    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
-      checked ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
-    }`}
+    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${checked ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-600'
+      }`}
   >
     <span
-      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
-        checked ? 'translate-x-6' : 'translate-x-1'
-      }`}
+      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${checked ? 'translate-x-6' : 'translate-x-1'
+        }`}
     />
   </button>
 );
@@ -131,10 +129,10 @@ function calcStrength(pw: string): { score: number; label: string; color: string
   if (/[^A-Za-z0-9]/.test(pw)) s++;
   const map: Record<number, { label: string; color: string }> = {
     0: { label: 'Very weak', color: 'bg-red-500' },
-    1: { label: 'Weak',      color: 'bg-orange-500' },
-    2: { label: 'Fair',      color: 'bg-yellow-500' },
-    3: { label: 'Good',      color: 'bg-blue-500' },
-    4: { label: 'Strong',    color: 'bg-green-500' },
+    1: { label: 'Weak', color: 'bg-orange-500' },
+    2: { label: 'Fair', color: 'bg-yellow-500' },
+    3: { label: 'Good', color: 'bg-blue-500' },
+    4: { label: 'Strong', color: 'bg-green-500' },
   };
   return { score: s, ...map[s] };
 }
@@ -150,9 +148,9 @@ const Setting: React.FC = () => {
   const [active, setActive] = useState<Section>('profile');
 
   /* ── Profile ── */
-  const [name, setName]           = useState(user?.name ?? '');
-  const [email, setEmail]         = useState(user?.email ?? '');
-  const [bio, setBio]             = useState('');
+  const [name, setName] = useState(user?.name ?? '');
+  const [email, setEmail] = useState(user?.email ?? '');
+  const [bio, setBio] = useState(user?.bio ?? '');
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -168,18 +166,29 @@ const Setting: React.FC = () => {
 
   const handleSaveProfile = async () => {
     if (!name.trim()) { toast.error('Name cannot be empty'); return; }
+    if (!email.trim()) { toast.error('Email cannot be empty'); return; }
     setSavingProfile(true);
-    await new Promise((r) => setTimeout(r, 900)); // simulate API
-    if (user) setUser({ ...user, name: name.trim(), email });
-    toast.success('Profile updated successfully!');
-    setSavingProfile(false);
+    try {
+      const updatedUser = await updateProfile({
+        name: name.trim(),
+        email: email.trim(),
+        bio,
+      });
+      setUser(updatedUser);
+      toast.success('Profile updated successfully!');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      toast.error(err?.response?.data?.message || 'Failed to update profile');
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   /* ── Security ── */
   const [currentPw, setCurrentPw] = useState('');
-  const [newPw,     setNewPw]     = useState('');
+  const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
-  const [savingPw,  setSavingPw]  = useState(false);
+  const [savingPw, setSavingPw] = useState(false);
   const strength = calcStrength(newPw);
 
   const handleChangePassword = async () => {
@@ -187,25 +196,56 @@ const Setting: React.FC = () => {
     if (newPw.length < 8) { toast.error('New password must be at least 8 characters'); return; }
     if (newPw !== confirmPw) { toast.error('Passwords do not match'); return; }
     setSavingPw(true);
-    await new Promise((r) => setTimeout(r, 900));
-    setCurrentPw(''); setNewPw(''); setConfirmPw('');
-    toast.success('Password changed!');
-    setSavingPw(false);
+    try {
+      await changePassword({
+        currentPassword: currentPw,
+        newPassword: newPw,
+      });
+      setCurrentPw('');
+      setNewPw('');
+      setConfirmPw('');
+      toast.success('Password changed!');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      toast.error(err?.response?.data?.message || 'Failed to change password');
+    } finally {
+      setSavingPw(false);
+    }
   };
 
   /* ── Notifications ── */
   const [notifs, setNotifs] = useState({
-    emailTaskAssign:   true,
-    emailDeadline:     true,
-    emailDigest:       false,
-    pushBrowser:       true,
-    pushTaskComplete:  false,
+    emailTaskAssign: true,
+    emailDeadline: true,
+    emailDigest: false,
+    pushBrowser: true,
+    pushTaskComplete: false,
   });
   const toggleNotif = (k: keyof typeof notifs) => setNotifs((n) => ({ ...n, [k]: !n[k] }));
 
   /* ── Danger ── */
   const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const handleLogout = () => { logout(); navigate('/login'); toast.success('Logged out'); };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirm !== 'DELETE') return;
+    if (!deletePassword) { toast.error('Enter your password to confirm'); return; }
+
+    setDeletingAccount(true);
+    try {
+      await deleteAccount({ password: deletePassword });
+      logout();
+      toast.success('Account deleted');
+      navigate('/login');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      toast.error(err?.response?.data?.message || 'Failed to delete account');
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
 
   /* ── Avatar initials ── */
   const initials = (user?.name ?? 'U').split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2);
@@ -385,11 +425,10 @@ const Setting: React.FC = () => {
                       <button
                         id="settings-theme-light"
                         onClick={() => theme !== 'light' && toggleTheme()}
-                        className={`relative rounded-2xl border-2 p-4 transition-all duration-200 text-left overflow-hidden ${
-                          theme === 'light'
-                            ? 'border-blue-500 ring-2 ring-blue-500/20'
-                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
-                        }`}
+                        className={`relative rounded-2xl border-2 p-4 transition-all duration-200 text-left overflow-hidden ${theme === 'light'
+                          ? 'border-blue-500 ring-2 ring-blue-500/20'
+                          : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                          }`}
                       >
                         {/* Preview */}
                         <div className="w-full h-20 rounded-xl bg-white border border-gray-200 mb-3 p-2 overflow-hidden shadow-sm">
@@ -412,11 +451,10 @@ const Setting: React.FC = () => {
                       <button
                         id="settings-theme-dark"
                         onClick={() => theme !== 'dark' && toggleTheme()}
-                        className={`relative rounded-2xl border-2 p-4 transition-all duration-200 text-left overflow-hidden ${
-                          theme === 'dark'
-                            ? 'border-blue-500 ring-2 ring-blue-500/20'
-                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
-                        }`}
+                        className={`relative rounded-2xl border-2 p-4 transition-all duration-200 text-left overflow-hidden ${theme === 'dark'
+                          ? 'border-blue-500 ring-2 ring-blue-500/20'
+                          : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                          }`}
                       >
                         {/* Preview */}
                         <div className="w-full h-20 rounded-xl bg-gray-900 border border-gray-700 mb-3 p-2 overflow-hidden shadow-sm">
@@ -458,14 +496,14 @@ const Setting: React.FC = () => {
                 <motion.div key="security" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
                   <Card title="Change Password" subtitle="Use a strong, unique password" icon={Lock} iconColor="text-green-500">
                     <div className="space-y-4">
-                      <PasswordInput id="settings-current-pw"  label="Current password"  value={currentPw} onChange={setCurrentPw} />
-                      <PasswordInput id="settings-new-pw"      label="New password"      value={newPw}     onChange={setNewPw} />
+                      <PasswordInput id="settings-current-pw" label="Current password" value={currentPw} onChange={setCurrentPw} />
+                      <PasswordInput id="settings-new-pw" label="New password" value={newPw} onChange={setNewPw} />
 
                       {/* Strength bar */}
                       {newPw && (
                         <div className="space-y-1.5">
                           <div className="flex gap-1">
-                            {[0,1,2,3].map((i) => (
+                            {[0, 1, 2, 3].map((i) => (
                               <div key={i} className={`flex-1 h-1.5 rounded-full transition-colors duration-300 ${i < strength.score ? strength.color : 'bg-gray-200 dark:bg-gray-700'}`} />
                             ))}
                           </div>
@@ -522,9 +560,9 @@ const Setting: React.FC = () => {
                   <Card title="Email Notifications" subtitle="Control what emails you receive" icon={Mail} iconColor="text-amber-500">
                     <div className="space-y-4">
                       {[
-                        { key: 'emailTaskAssign',  label: 'Task assignments',      desc: 'Notify when a task is assigned to you'       },
-                        { key: 'emailDeadline',    label: 'Deadline reminders',    desc: 'Remind you 24h before a task deadline'       },
-                        { key: 'emailDigest',      label: 'Weekly digest',         desc: 'Summary of activity every Monday morning'    },
+                        { key: 'emailTaskAssign', label: 'Task assignments', desc: 'Notify when a task is assigned to you' },
+                        { key: 'emailDeadline', label: 'Deadline reminders', desc: 'Remind you 24h before a task deadline' },
+                        { key: 'emailDigest', label: 'Weekly digest', desc: 'Summary of activity every Monday morning' },
                       ].map(({ key, label, desc }) => (
                         <div key={key} className="flex items-center justify-between gap-4 py-2">
                           <div>
@@ -540,8 +578,8 @@ const Setting: React.FC = () => {
                   <Card title="Push Notifications" subtitle="In-browser push alerts" icon={Bell} iconColor="text-amber-500">
                     <div className="space-y-4">
                       {[
-                        { key: 'pushBrowser',       label: 'Browser push',         desc: 'Receive push notifications in your browser'  },
-                        { key: 'pushTaskComplete',   label: 'Task completions',     desc: 'Alert when your submitted task is reviewed'  },
+                        { key: 'pushBrowser', label: 'Browser push', desc: 'Receive push notifications in your browser' },
+                        { key: 'pushTaskComplete', label: 'Task completions', desc: 'Alert when your submitted task is reviewed' },
                       ].map(({ key, label, desc }) => (
                         <div key={key} className="flex items-center justify-between gap-4 py-2">
                           <div>
@@ -607,14 +645,20 @@ const Setting: React.FC = () => {
                           className="w-full px-4 py-2.5 text-sm rounded-xl border border-red-300 dark:border-red-700 bg-white dark:bg-gray-900 text-red-700 dark:text-red-300 placeholder-red-300 dark:placeholder-red-700 focus:outline-none focus:ring-2 focus:ring-red-500"
                         />
                       </div>
+                      <PasswordInput
+                        id="settings-delete-password"
+                        label="Confirm your password"
+                        value={deletePassword}
+                        onChange={setDeletePassword}
+                      />
                       <button
                         id="settings-delete-account"
-                        disabled={deleteConfirm !== 'DELETE'}
-                        onClick={() => toast.error('Account deletion requires backend integration')}
+                        disabled={deleteConfirm !== 'DELETE' || !deletePassword || deletingAccount}
+                        onClick={handleDeleteAccount}
                         className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
-                        Permanently delete account
+                        {deletingAccount ? 'Deleting…' : 'Permanently delete account'}
                       </button>
                     </div>
                   </div>

@@ -7,6 +7,9 @@ export interface User {
     email: string;
     role: string;
     skills?: string[];
+    bio?: string;
+    avatar?: string;
+    availabilityStatus?: "available" | "busy";
 }
 
 interface UserStore {
@@ -16,6 +19,7 @@ interface UserStore {
     setUser: (user: User | null) => void;
     setToken: (token: string | null) => void;
     logout: () => void;
+
 }
 
 const initialToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;

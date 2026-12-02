@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import { loginUser } from "../services/authService";
 import { useUserStore } from "../../../store/useUserStore";
 import { useNavigate } from "react-router-dom";
@@ -15,8 +16,12 @@ const LoginForm = () => {
             const res = await loginUser({ email, password });
             setAuth(res.user, res.token);
             navigate("/dashboard");
-        } catch (err) {
-            alert("Login failed. Please check your credentials.");
+        } catch (err: unknown) {
+            const message =
+                (axios.isAxiosError(err) ? err.response?.data?.message : undefined) ||
+                (err instanceof Error ? err.message : undefined) ||
+                "Login failed. Please check your credentials.";
+            alert(message);
         }
     };
 

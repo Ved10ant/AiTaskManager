@@ -25,14 +25,15 @@ axiosinstance.interceptors.response.use(
     (response) => response,
     (error) => {
         const status = error?.response?.status;
-        if (status === 401) {
+        const requestUrl = error?.config?.url || "";
+        if (status === 401 && !requestUrl.includes("/auth/login")) {
             try {
                 localStorage.removeItem("token");
                 localStorage.removeItem("user");
             } catch (err) {
                 console.error(err)
             }
-            if (typeof window !== "undefined") {
+            if (typeof window !== "undefined" && window.location.pathname !== "/login") {
                 window.location.href = "/login";
             }
         }

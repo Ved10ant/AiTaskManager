@@ -45,6 +45,16 @@ const userSchema = new mongoose.Schema(
       min: 0,
       max: 100,
     },
+    bio:{
+      type: String,
+      max: 180,
+      min: 0,
+      default: '',
+    },
+    avatar:{
+      type: String,
+      default: '',
+    },
   },
   {
     timestamps: true,
