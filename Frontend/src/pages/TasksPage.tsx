@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTasks } from "../features/tasks/hooks/useTasks";
 import { allocateTask, getBestCandidate } from "../features/allocation/services/allocationService";
 import BestCandidateModal from "../features/allocation/components/BestCandidateModal";
@@ -8,7 +8,10 @@ import { TaskHistoryModal } from "../features/tasks/components/TaskHistoryModal"
 import { ArrowLeft, LayoutDashboard, Database, History } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUserStore } from "../store/useUserStore";
-
+import SearchBar, {
+    type TaskSortOption,
+    type TaskViewMode
+} from "../features/tasks/components/SearchBar";
 const TasksPage: React.FC = () => {
     const { tasks, loading, error, loadData, createTask, updateTask, updateTaskStatus } = useTasks();
     const user = useUserStore((state) => state.user);
@@ -16,6 +19,12 @@ const TasksPage: React.FC = () => {
     const [selectedTask, setSelectedTask] = useState<any>(null);
     const [showBestCandidate, setShowBestCandidate] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
+
+    const [search, setSearch] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [priorityFilter, setPriorityFilter] = useState("all");
+    const [sortBy, setSortBy] = useState<TaskSortOption>("newest");
+    const [viewMode, setViewMode] = useState<TaskViewMode>("list");
 
     const handleCreate = async (payload: any) => {
         setCreating(true);
@@ -47,6 +56,50 @@ const TasksPage: React.FC = () => {
             console.error("Failed to fetch recommendation", error);
         }
     }
+
+    const filteredTasks = useMemo(() => {
+        const query = search.trim().toLowerCase();
+        const priorityRank: Record<string, number> = { high: 3, medium: 2, low: 1 };
+
+        return tasks
+            .filter((task) => {
+                if (statusFilter !== "all" && (task.status || "pending").toLowerCase() !== statusFilter) {
+                    return false;
+                }
+                if (priorityFilter !== "all" && (task.priority || "").toLowerCase() !== priorityFilter) {
+                    return false;
+                }
+                if (query) {
+                    const inTitle = task.title?.toLowerCase().includes(query);
+                    const inDesc = task.description?.toLowerCase().includes(query);
+                    const inSkills = task.requiredSkills?.some((s: string) =>
+                        s.toLowerCase().includes(query)
+                    );
+                    const inAssignee = task.assignedTo?.name?.toLowerCase().includes(query);
+                    if (!inTitle && !inDesc && !inSkills && !inAssignee) {
+                        return false;
+                    }
+                }
+                return true;
+            })
+            .sort((a, b) => {
+                if (sortBy === "deadline") {
+                    const timeA = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+                    const timeB = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+                    return timeA - timeB;
+                }
+                if (sortBy === "priority") {
+                    return (
+                        (priorityRank[(b.priority || "").toLowerCase()] || 0) -
+                        (priorityRank[(a.priority || "").toLowerCase()] || 0)
+                    );
+                }
+                return (
+                    new Date(b.createdAt || 0).getTime() -
+                    new Date(a.createdAt || 0).getTime()
+                );
+            });
+    }, [tasks, search, statusFilter, priorityFilter, sortBy]);
 
     return (
         <div className="min-h-screen bg-transparent text-gray-900 dark:text-white font-sans p-4 sm:p-6 pb-20">
@@ -83,10 +136,32 @@ const TasksPage: React.FC = () => {
                         <LayoutDashboard className="text-purple-600 dark:text-purple-400" />
                     </h2>
                     <p className="text-gray-400 text-sm mb-4">View and monitor all intelligent assignments globally.</p>
+                    <div className="mb-4">
+                        <SearchBar
+                            search={search}
+                            onSearchChange={setSearch}
+                            statusFilter={statusFilter}
+                            onStatusChange={setStatusFilter}
+                            priorityFilter={priorityFilter}
+                            onPriorityChange={setPriorityFilter}
+                            sortBy={sortBy}
+                            onSortChange={setSortBy}
+                            viewMode={viewMode}
+                            onViewModeChange={setViewMode}
+                            onReset={() => {
+                                setSearch("");
+                                setStatusFilter("all");
+                                setPriorityFilter("all");
+                                setSortBy("newest");
+                                setViewMode("list");
+                            }}
+                        />
+                    </div>
                     <TaskList
-                        tasks={tasks}
+                        tasks={filteredTasks}
                         loading={loading}
                         error={error}
+                        viewMode={viewMode}
                         onRecommend={handleRecommend}
                         onStatusChange={updateTaskStatus}
                         onUpdateTask={updateTask}

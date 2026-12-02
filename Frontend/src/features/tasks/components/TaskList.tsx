@@ -9,11 +9,13 @@ import { endPoints } from "../../../api/endpoints";
 import TaskDetailModal from "./TaskDetailModel";
 import EditTaskModal from "./EditTaskModal";
 import { updateTaskStatus as updateTaskStatusApi } from "../services/taskService";
+import type { TaskViewMode } from "./SearchBar";
 
 interface TaskListProps {
     tasks: any[];
     loading: boolean;
     error: any;
+    viewMode?: TaskViewMode;
     onRecommend?: (taskId: string) => void;
     onStatusChange?: (taskId: string, status: "pending" | "in-progress" | "completed") => Promise<any>;
     onUpdateTask?: (taskId: string, payload: any) => Promise<any>;
@@ -24,6 +26,7 @@ export const TaskList = ({
     tasks,
     loading,
     error,
+    viewMode = "list",
     onRecommend,
     onStatusChange,
     onUpdateTask,
@@ -123,9 +126,68 @@ export const TaskList = ({
                 activeSelectedTask.assignedTo === currentUserId)
     );
 
+    const boardColumns: { key: "pending" | "in-progress" | "completed"; title: string; badgeClass: string }[] = [
+        { key: "pending", title: "Pending", badgeClass: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
+        { key: "in-progress", title: "In Progress", badgeClass: "text-blue-400 bg-blue-500/10 border-blue-500/20" },
+        { key: "completed", title: "Completed", badgeClass: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
+    ];
+
     return (
         <div className="flex flex-col gap-4 mt-4">
-            {visibleTasks.map((task: any) => (
+            {viewMode === "board" ? (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {boardColumns.map((col) => {
+                        const colTasks = visibleTasks.filter(
+                            (t: any) => (t.status || "pending").toLowerCase() === col.key
+                        );
+                        return (
+                            <div
+                                key={col.key}
+                                className="bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col gap-3 min-h-[260px]"
+                            >
+                                <div className="flex items-center justify-between px-1 pb-2 border-b border-white/10">
+                                    <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full border ${col.badgeClass}`}>
+                                        {col.title}
+                                    </span>
+                                    <span className="text-xs text-gray-400 font-semibold">{colTasks.length}</span>
+                                </div>
+                                {colTasks.length === 0 ? (
+                                    <p className="text-xs text-gray-500 italic text-center py-6">No tasks</p>
+                                ) : (
+                                    colTasks.map((task: any) => (
+                                        <div
+                                            key={task._id}
+                                            onClick={() => {
+                                                setSelectedTask(task);
+                                                setIsTaskDetailOpen(true);
+                                            }}
+                                            className="p-3.5 rounded-xl bg-black/30 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer space-y-2"
+                                        >
+                                            <div className="flex items-start justify-between gap-2">
+                                                <h4 className="font-semibold text-sm text-white line-clamp-2">{task.title}</h4>
+                                                <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border shrink-0 ${getPriorityColor(task.priority)}`}>
+                                                    {(task.priority || "Normal").toUpperCase()}
+                                                </span>
+                                            </div>
+                                            {task.deadline && (
+                                                <p className="text-[11px] text-gray-400 flex items-center gap-1">
+                                                    <Clock size={12} /> Due: {new Date(task.deadline).toLocaleDateString()}
+                                                </p>
+                                            )}
+                                            {task.assignedTo?.name && (
+                                                <p className="text-[11px] text-cyan-300 truncate">
+                                                    Assigned: {task.assignedTo.name}
+                                                </p>
+                                            )}
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+            ) : (
+            visibleTasks.map((task: any) => (
                 <div onClick={() => {
                     setSelectedTask(task);
                     setIsTaskDetailOpen(true);
@@ -225,7 +287,8 @@ export const TaskList = ({
                         )}
                     </div>
                 </div>
-            ))}
+            ))
+            )}
 
             <MemberProfileModal
                 isOpen={showProfile}
