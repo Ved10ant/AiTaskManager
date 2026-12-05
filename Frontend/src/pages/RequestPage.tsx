@@ -3,9 +3,10 @@ import { fetchTaskRequests, updateTaskRequestStatus } from '../features/admin/se
 import { Check, X, ClipboardList, Clock, CheckCircle, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
+import type { TaskRequestRecord } from '../features/admin/types';
 
 const RequestPage = () => {
-    const [requests, setRequests] = useState<any[]>([]);
+    const [requests, setRequests] = useState<TaskRequestRecord[]>([]);
     const [loading, setLoading] = useState(true);
 
     const loadData = () => {
@@ -27,7 +28,7 @@ const RequestPage = () => {
             await updateTaskRequestStatus(id, action);
             toast.success(`Request ${action}d!`);
             loadData();
-        } catch (error) {
+        } catch {
             toast.error("Failed to update status");
         }
     };

@@ -5,24 +5,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { TaskForm, type TaskFormValues } from "./TaskForm";
 import { updateTask } from "../services/taskService";
-
-interface EditableTask {
-    _id?: string;
-    id?: string;
-    title?: string;
-    description?: string;
-    requiredSkills?: string[];
-    deadline?: string;
-    priority?: string;
-    status?: string;
-}
+import type { TaskRecord } from "../types";
 
 interface EditTaskModalProps {
     isOpen: boolean;
     onClose: () => void;
-    task: EditableTask | null;
-    onSave?: (taskId: string, payload: TaskFormValues) => Promise<unknown>;
-    onUpdated?: (updatedTask?: unknown) => void;
+    task: TaskRecord | null;
+    onSave?: (taskId: string, payload: TaskFormValues) => Promise<TaskRecord>;
+    onUpdated?: (updatedTask?: TaskRecord) => void;
 }
 
 const EditTaskModal: React.FC<EditTaskModalProps> = ({

@@ -6,25 +6,34 @@ import { BarChart3, CheckCircle, Clock, ListTodo } from 'lucide-react';
 import { AdminMembers } from '../features/admin/components/AdminMembers';
 import { AdminRequests } from '../features/admin/components/AdminRequests';
 import { TaskList } from '../features/tasks/components/TaskList';
-import { getBestCandidate } from '../features/allocation/services/allocationService';
-import { useState } from 'react';
-import BestCandidateModal from '../features/allocation/components/BestCandidateModal';
+import { useEffect, useState } from 'react';
+import { fetchMembers } from '../features/admin/services/adminService';
 
 const DashboardPage = () => {
-    const [selectedTask, setSelectedTask] = useState<any>(null);
-    const [showBestCandidate, setShowBestCandidate] = useState(false);
-    const handleRecommend = async (taskId: string) => {
-        try {
-            const data = await getBestCandidate(taskId);
-            setSelectedTask({ ...data, _id: taskId });
-            setShowBestCandidate(true);
-        } catch (error) {
-            console.error("Failed to fetch recommendation", error);
-        }
-    }
-
     const user = useUserStore((state) => state.user);
     const { tasks, loading, error, loadData, updateTask, updateTaskStatus } = useTasks();
+    const [employeeCount, setEmployeeCount] = useState<number | null>(null);
+    const [employeeCountError, setEmployeeCountError] = useState(false);
+
+    useEffect(() => {
+        if (user?.role !== 'admin') return;
+
+        let cancelled = false;
+        fetchMembers()
+            .then((members) => {
+                if (!cancelled) {
+                    setEmployeeCount(members.filter((member: { role: string }) => member.role === 'employee').length);
+                }
+            })
+            .catch((fetchError) => {
+                console.error("Failed to load employee count", fetchError);
+                if (!cancelled) setEmployeeCountError(true);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user?.role]);
 
     const pendingTasks = tasks.filter(t => t.status !== 'completed').length;
     const completedTasks = tasks.filter(t => t.status === 'completed').length;
@@ -47,7 +56,20 @@ const DashboardPage = () => {
                 </div>
             </header>
 
-            <main className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+            <main className={`max-w-6xl mx-auto grid grid-cols-1 ${user?.role === 'admin' ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-6`}>
+                {user?.role === 'admin' && (
+                <div className="bg-white/80 dark:bg-white/5 backdrop-blur-md border border-gray-200 dark:border-white/10 p-6 rounded-2xl flex items-center gap-5 hover:bg-white dark:hover:bg-white/10 transition-colors shadow-sm dark:shadow-none">
+                    <div className="p-4 bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400 rounded-xl">
+                        <BarChart3 size={28} />
+                    </div>
+                    <div>
+                        <p className="text-gray-500 dark:text-gray-400 text-sm font-medium">Employees Count</p>
+                        <h2 className="text-3xl font-bold">
+                            {employeeCount ?? (employeeCountError ? "Unavailable" : "...")}
+                        </h2>
+                    </div>
+                </div>
+                )}
                 <div className="bg-white/80 dark:bg-white/5 backdrop-blur-md border border-gray-200 dark:border-white/10 p-6 rounded-2xl flex items-center gap-5 hover:bg-white dark:hover:bg-white/10 transition-colors shadow-sm dark:shadow-none">
                     <div className="p-4 bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400 rounded-xl">
                         <BarChart3 size={28} />
@@ -96,7 +118,6 @@ const DashboardPage = () => {
                             tasks={tasks}
                             loading={loading}
                             error={error}
-                            onRecommend={handleRecommend}
                             onStatusChange={updateTaskStatus}
                             onUpdateTask={updateTask}
                             onRefresh={loadData}

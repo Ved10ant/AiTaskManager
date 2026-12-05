@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchTaskRequests, updateTaskRequestStatus } from "../services/adminService";
 import { Handshake, Check, X } from "lucide-react";
 import toast from "react-hot-toast";
+import type { TaskRequestRecord } from "../types";
 
 export const AdminRequests = () => {
-    const [requests, setRequests] = useState<any[]>([]);
+    const [requests, setRequests] = useState<TaskRequestRecord[]>([]);
     const [loading, setLoading] = useState(true);
 
     const loadData = () => {
@@ -23,7 +24,7 @@ export const AdminRequests = () => {
             await updateTaskRequestStatus(id, action);
             toast.success(`Request ${action}d!`);
             loadData();
-        } catch (error) {
+        } catch {
             toast.error("Failed to update status");
         }
     };

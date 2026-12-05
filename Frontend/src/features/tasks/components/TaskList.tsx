@@ -10,15 +10,23 @@ import TaskDetailModal from "./TaskDetailModel";
 import EditTaskModal from "./EditTaskModal";
 import { updateTaskStatus as updateTaskStatusApi } from "../services/taskService";
 import type { TaskViewMode } from "./SearchBar";
+import type { TaskMutation, TaskRecord, TaskStatus } from "../types";
+import type { AdminMember, MemberProfileData } from "../../admin/types";
+
+const getApiErrorMessage = (error: unknown, fallback: string) => {
+    const response = (error as { response?: { data?: { message?: unknown } } } | null)?.response;
+    const message = response?.data?.message;
+    return typeof message === "string" ? message : fallback;
+};
 
 interface TaskListProps {
-    tasks: any[];
+    tasks: TaskRecord[];
     loading: boolean;
-    error: any;
+    error: unknown;
     viewMode?: TaskViewMode;
     onRecommend?: (taskId: string) => void;
-    onStatusChange?: (taskId: string, status: "pending" | "in-progress" | "completed") => Promise<any>;
-    onUpdateTask?: (taskId: string, payload: any) => Promise<any>;
+    onStatusChange?: (taskId: string, status: TaskStatus) => Promise<TaskRecord>;
+    onUpdateTask?: (taskId: string, payload: Partial<TaskMutation>) => Promise<TaskRecord>;
     onRefresh?: () => Promise<void> | void;
 }
 
@@ -33,14 +41,14 @@ export const TaskList = ({
     onRefresh,
 }: TaskListProps) => {
     const user = useUserStore((state) => state.user);
-    const [selectedMember, setSelectedMember] = useState<any>(null);
+    const [selectedMember, setSelectedMember] = useState<MemberProfileData | null>(null);
     const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
     const [showProfile, setShowProfile] = useState(false);
     const [allocateTaskId, setAllocateTaskId] = useState<string | undefined>(undefined);
-    const [employees, setEmployees] = useState<any[]>([]);
-    const [selectedTask, setSelectedTask] = useState<any>(null);
+    const [employees, setEmployees] = useState<AdminMember[]>([]);
+    const [selectedTask, setSelectedTask] = useState<TaskRecord | null>(null);
     const [isTaskDetailOpen, setIsTaskDetailOpen] = useState(false);
-    const [editingTask, setEditingTask] = useState<any>(null);
+    const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
     const [isEditOpen, setIsEditOpen] = useState(false);
 
 
@@ -51,11 +59,11 @@ export const TaskList = ({
     const currentUserId = user?._id || user?.id;
     const visibleTasks = user?.role === 'admin'
         ? tasks.filter(t => !t.isDeleted)
-        : tasks.filter(t => !t.isDeleted && (!t.assignedTo || t.assignedTo._id === currentUserId || t.assignedTo === currentUserId));
+        : tasks.filter(t => !t.isDeleted && (!t.assignedTo || t.assignedTo._id === currentUserId));
 
     if (visibleTasks.length === 0) return <div className="text-gray-400 p-4 border border-white/10 bg-white/5 rounded-2xl text-center">No tasks available matching your criteria.</div>;
 
-    const getPriorityColor = (priority: string) => {
+    const getPriorityColor = (priority?: string) => {
         switch (priority?.toLowerCase()) {
             case 'high': return 'text-red-400 bg-red-400/10 border-red-400/20';
             case 'medium': return 'text-amber-400 bg-amber-400/10 border-amber-400/20';
@@ -68,18 +76,18 @@ export const TaskList = ({
         try {
             await requestTaskClaim(taskId);
             toast.success("Task request submitted to admin!");
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to submit request.");
+        } catch (error: unknown) {
+            toast.error(getApiErrorMessage(error, "Failed to submit request."));
         }
     }
 
     const handleAllocate = async (taskId: string) => {
         try {
             const data = await fetchMembers();
-            setEmployees(data.filter((m: any) => m.role === "employee"));
+            setEmployees(data.filter((member) => member.role === "employee"));
             setAllocateTaskId(taskId);
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to load members");
+        } catch (error: unknown) {
+            toast.error(getApiErrorMessage(error, "Failed to load members"));
         }
     }
 
@@ -96,8 +104,8 @@ export const TaskList = ({
             } else {
                 window.location.reload();
             }
-        } catch (error: any) {
-            toast.error(error.response?.data?.message || "Failed to allocate task.");
+        } catch (error: unknown) {
+            toast.error(getApiErrorMessage(error, "Failed to allocate task."));
         }
     }
 
@@ -123,7 +131,7 @@ export const TaskList = ({
     const canUpdateSelectedTaskStatus = Boolean(
         activeSelectedTask?.assignedTo &&
             (activeSelectedTask.assignedTo._id === currentUserId ||
-                activeSelectedTask.assignedTo === currentUserId)
+                activeSelectedTask.assignedTo.id === currentUserId)
     );
 
     const boardColumns: { key: "pending" | "in-progress" | "completed"; title: string; badgeClass: string }[] = [
@@ -138,7 +146,7 @@ export const TaskList = ({
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {boardColumns.map((col) => {
                         const colTasks = visibleTasks.filter(
-                            (t: any) => (t.status || "pending").toLowerCase() === col.key
+                            (t) => (t.status || "pending").toLowerCase() === col.key
                         );
                         return (
                             <div
@@ -154,7 +162,7 @@ export const TaskList = ({
                                 {colTasks.length === 0 ? (
                                     <p className="text-xs text-gray-500 italic text-center py-6">No tasks</p>
                                 ) : (
-                                    colTasks.map((task: any) => (
+                                    colTasks.map((task) => (
                                         <div
                                             key={task._id}
                                             onClick={() => {
@@ -187,7 +195,7 @@ export const TaskList = ({
                     })}
                 </div>
             ) : (
-            visibleTasks.map((task: any) => (
+            visibleTasks.map((task) => (
                 <div onClick={() => {
                     setSelectedTask(task);
                     setIsTaskDetailOpen(true);
@@ -201,7 +209,7 @@ export const TaskList = ({
                         </div>
                         <p className="text-sm mb-3 text-gray-400">
                             {(task.description || "").substring(0, 100)}
-                            {task.description?.length > 100 ? '...' : ''}
+                            {(task.description?.length ?? 0) > 100 ? '...' : ''}
                         </p>
 
                         <div className="flex flex-wrap gap-2 mb-2">
@@ -216,7 +224,7 @@ export const TaskList = ({
                     <div className="flex flex-col items-start md:items-end gap-2 text-sm min-w-[150px] w-full md:w-auto">
                         <span className="flex items-center gap-1 text-gray-400">
                             <Clock size={14} className={user?.role === 'admin' ? 'text-gray-400' : 'text-purple-400'} />
-                            Due: {new Date(task.deadline).toLocaleDateString()}
+                            Due: {task.deadline ? new Date(task.deadline).toLocaleDateString() : "No deadline"}
                         </span>
                         <span className="flex items-center gap-1 text-gray-400">
                             {task.status === 'completed' ? <CheckCircle2 size={14} className="text-emerald-400" /> : <AlertCircle size={14} className="text-amber-400" />}
@@ -245,7 +253,7 @@ export const TaskList = ({
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            setSelectedMember(task.assignedTo);
+                                            if (task.assignedTo) setSelectedMember(task.assignedTo);
                                             setSelectedTaskId(task._id);
                                             setShowProfile(true);
                                         }}
@@ -361,7 +369,7 @@ export const TaskList = ({
                             {employees.length === 0 ? (
                                 <p className="text-sm text-gray-400 text-center py-6">No employees available.</p>
                             ) : (
-                                employees.map((emp: any) => (
+                                employees.map((emp) => (
                                     <div
                                         key={emp._id}
                                         className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
@@ -376,9 +384,9 @@ export const TaskList = ({
                                                     Workload: {emp.currentWorkload ?? 0} •{" "}
                                                     <span className="capitalize">{emp.availabilityStatus || "available"}</span>
                                                 </p>
-                                                {emp.skills?.length > 0 && (
+                                                {(emp.skills?.length ?? 0) > 0 && (
                                                     <div className="flex flex-wrap gap-1 mt-1.5">
-                                                        {emp.skills.map((skill: string, idx: number) => (
+                                                        {emp.skills?.map((skill: string, idx: number) => (
                                                             <span
                                                                 key={idx}
                                                                 className="text-[10px] text-cyan-300 bg-cyan-900/30 px-1.5 py-0.5 rounded"

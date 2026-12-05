@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { loginUser, getProfile, registerUser } from "../services/authService";
+import type { RegisterPayload } from "../services/authService";
 import { useUserStore } from "../../../store/useUserStore";
 
 export const useAuth = () => {
@@ -13,7 +14,7 @@ export const useAuth = () => {
         return data;
     }, [setAuth]);
 
-    const register = useCallback(async (payload: any) => {
+    const register = useCallback(async (payload: RegisterPayload) => {
         const data = await registerUser(payload);
         setAuth(data.user, data.token);
         return data;
@@ -24,13 +25,9 @@ export const useAuth = () => {
     }, [logoutStore]);
 
     const refreshProfile = useCallback(async () => {
-        try {
-            const profile = await getProfile();
-            setUser(profile);
-            return profile;
-        } catch (err) {
-            throw err;
-        }
+        const profile = await getProfile();
+        setUser(profile);
+        return profile;
     }, [setUser]);
 
     const isAuthenticated = () => {

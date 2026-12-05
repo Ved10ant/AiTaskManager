@@ -115,7 +115,7 @@ export const findBestCandidate = async (task) => {
     const users = await User.find({
       role: "employee",
       availabilityStatus: "available",
-    });
+    }).select("name email skills availabilityStatus performanceScore currentWorkload");
 
     if (users.length === 0) {
       return { candidate: null, score: 0, aiInsights };

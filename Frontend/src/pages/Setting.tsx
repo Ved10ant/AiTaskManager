@@ -629,7 +629,7 @@ const Setting: React.FC = () => {
                       <div className="flex items-start gap-3 p-3 rounded-xl bg-red-100 dark:bg-red-900/30">
                         <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" />
                         <p className="text-xs text-red-700 dark:text-red-300">
-                          Deleting your account will permanently remove all your tasks, requests, and profile data. This cannot be reversed.
+                          Your account and task requests will be permanently deleted. Active assignments will be unassigned, and task records will remain in team history. This cannot be reversed.
                         </p>
                       </div>
                       <div>

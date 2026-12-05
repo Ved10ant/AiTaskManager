@@ -2,23 +2,28 @@ import User from "../models/User.js";
 import Task from "../models/Task.js";
 
 export const getDashboardStates = async (req, res) => {
-    const totalEmployees = await User.countDocuments({ role: "employee" })
-    const activeTasks = await Task.countDocuments(
-        { status: { $in: ["active", 'pending'] } }
-    )
-    const completedTasks = await Task.countDocuments(
-        { status: 'completed' }
-    )
-    const OverLoadEmployees = await User.countDocuments({
-        status: "overloaded",
-        currentWorkload: { $gt: 5 }
-    })
-    res.json({
-        totalEmployees,
-        activeTasks,
-        completedTasks,
-        OverLoadEmployees
-    })
+    try {
+        const [totalEmployees, activeTasks, completedTasks, overloadedEmployees] =
+            await Promise.all([
+                User.countDocuments({ role: "employee" }),
+                Task.countDocuments({
+                    isDeleted: { $ne: true },
+                    status: { $in: ["pending", "in-progress"] },
+                }),
+                Task.countDocuments({ isDeleted: { $ne: true }, status: "completed" }),
+                User.countDocuments({ role: "employee", currentWorkload: { $gt: 5 } }),
+            ]);
+
+        res.json({
+            totalEmployees,
+            activeTasks,
+            completedTasks,
+            overloadedEmployees,
+        });
+    } catch (error) {
+        console.error("Dashboard summary failed:", error.message);
+        res.status(500).json({ message: "Failed to load dashboard summary" });
+    }
 }
 export const getWorkloadDistribution = async (req, res) => {
     const data = await User.aggregate([
@@ -43,7 +48,8 @@ export const getMembers = async (req, res) => {
         const members = await User.find().select("-password");
         res.status(200).json(members);
     } catch (error) {
-        res.status(500).json({ message: "Failed to load members", error: error.message });
+        console.error("Member listing failed:", error.message);
+        res.status(500).json({ message: "Failed to load members" });
     }
 };
 
@@ -55,59 +61,86 @@ export const getRequests = async (req, res) => {
             .populate('task', 'title description priority assignedTo status');
         res.status(200).json(requests);
     } catch (error) {
-        res.status(500).json({ message: "Failed to fetch task requests", error: error.message });
+        console.error("Task request listing failed:", error.message);
+        res.status(500).json({ message: "Failed to fetch task requests" });
     }
 };
 
 export const updateRequestStatus = async (req, res) => {
     try {
         const { id } = req.params;
-        const { action } = req.body; // "approve" or "reject"
+        const { action } = req.body || {};
 
-        // Use findByIdAndUpdate to completely bypass Mongoose save() and validation errors
         const request = await TaskRequest.findById(id);
         if (!request) return res.status(404).json({ message: "Request not found" });
 
-        let newStatus = action === "approve" ? "approved" : "rejected";
         if (action !== "approve" && action !== "reject") {
             return res.status(400).json({ message: "Invalid action" });
         }
-
-        if (action === "approve") {
-            // Assign task logically using direct database updates
-            const task = await Task.findById(request.task);
-            const user = await User.findById(request.user);
-
-            if (task && user) {
-                // Update task assignedTo
-                await Task.findByIdAndUpdate(task._id, { assignedTo: user._id });
-
-                // Increment user currentWorkload securely
-                await User.findByIdAndUpdate(user._id, {
-                    $inc: { currentWorkload: 1 }
-                });
-            }
+        if (request.status !== "pending") {
+            return res.status(409).json({ message: "This request has already been processed" });
         }
 
-        // Update the request status
-        await TaskRequest.findByIdAndUpdate(request._id, { status: newStatus });
+        if (action === "approve") {
+            const task = await Task.findOne({
+                _id: request.task,
+                isDeleted: { $ne: true },
+                assignedTo: null,
+                status: "pending",
+            });
+            const user = await User.findById(request.user);
 
-        const updatedRequest = await TaskRequest.findById(request._id)
-            .populate('task').populate('user');
+            if (!task) {
+                return res.status(409).json({ message: "Task is no longer available for assignment" });
+            }
+            if (!user || user.role !== "employee" || user.availabilityStatus !== "available") {
+                return res.status(409).json({ message: "Requester is not an available employee" });
+            }
 
-        if (req.io && updatedRequest?.user?._id) {
-            req.io.emit("notification", {
-                userId: updatedRequest.user._id,
+            const assignedTask = await Task.findOneAndUpdate(
+                {
+                    _id: task._id,
+                    isDeleted: { $ne: true },
+                    assignedTo: null,
+                    status: "pending",
+                },
+                { $set: { assignedTo: user._id, status: "in-progress" } },
+                { new: true }
+            );
+            if (!assignedTask) {
+                return res.status(409).json({ message: "Task is no longer available for assignment" });
+            }
+
+            await User.updateOne({ _id: user._id }, { $inc: { currentWorkload: 1 } });
+        }
+
+        const updatedStatus = action === "approve" ? "approved" : "rejected";
+        const updatedRequest = await TaskRequest.findOneAndUpdate(
+            { _id: request._id, status: "pending" },
+            { $set: { status: updatedStatus } },
+            { new: true }
+        );
+        if (!updatedRequest) {
+            return res.status(409).json({ message: "This request has already been processed" });
+        }
+
+        const populatedRequest = await TaskRequest.findById(updatedRequest._id)
+            .populate('task', 'title description priority assignedTo status')
+            .populate('user', 'name email role skills currentWorkload availabilityStatus');
+
+        if (req.io && populatedRequest?.user?._id) {
+            req.io.to(String(populatedRequest.user._id)).emit("notification", {
+                userId: String(populatedRequest.user._id),
                 message: action === "approve"
-                    ? `Task request APPROVED: ${updatedRequest.task?.title}`
-                    : `Task request rejected for: ${updatedRequest.task?.title}`,
+                    ? `Task request APPROVED: ${populatedRequest.task?.title}`
+                    : `Task request rejected for: ${populatedRequest.task?.title}`,
                 type: "request_status"
             });
         }
 
-        res.status(200).json({ message: `Request ${action}d successfully`, request: updatedRequest });
+        res.status(200).json({ message: `Request ${action}d successfully`, request: populatedRequest });
     } catch (error) {
-        console.error("Update Request Error:", error);
-        res.status(500).json({ message: "Failed to update request", error: error.message });
+        console.error("Update request failed:", error.message);
+        res.status(500).json({ message: "Failed to update request" });
     }
 };

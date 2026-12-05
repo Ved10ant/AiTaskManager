@@ -31,8 +31,8 @@ const DynamicBackground: React.FC = () => {
       { color: '#bfdbfe', x: 0, y: 0, vx: 1, vy: -1, s: 1, t: 6 }
     ];
 
-    let mouse = { x: 0, y: 0 };
-    let targetMouse = { x: 0, y: 0 };
+    const mouse = { x: 0, y: 0 };
+    const targetMouse = { x: 0, y: 0 };
     let hasMouse = false;
 
     const resize = () => {

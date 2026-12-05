@@ -4,11 +4,12 @@ import { X, Calendar, Award, Star, Mail, Shield, Briefcase } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { deleteTask } from "../../tasks/services/taskService";
+import type { MemberProfileData } from "../types";
 
 interface MemberProfileModalProps {
     isOpen: boolean;
     onClose: () => void;
-    member: any;
+    member: MemberProfileData | null;
     taskId?: string;
 }
 
@@ -22,7 +23,7 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
             toast.success("Task Deleted Successfully");
             onClose();
             window.location.reload();
-        } catch (error) {
+        } catch {
             toast.error("Failed to delete task");
         }
     };
@@ -48,7 +49,7 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-cyan-500/20">
-                                        {member.name.charAt(0)}
+                                        {member.name?.charAt(0) || "U"}
                                     </div>
                                     <div>
                                         <h2 className="text-xl font-bold text-white">{member.name}</h2>
@@ -67,14 +68,14 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
                                     <p className="text-[10px] text-gray-500 font-bold uppercase mb-1 flex items-center gap-1">
                                         <Mail size={12} /> Contact Email
                                     </p>
-                                    <p className="text-sm text-white font-medium truncate">{member.email}</p>
+                                    <p className="text-sm text-white font-medium truncate">{member.email || "No email available"}</p>
                                 </div>
                                 <div className="bg-white/5 p-4 rounded-2xl border border-white/5">
                                     <p className="text-[10px] text-gray-500 font-bold uppercase mb-1 flex items-center gap-1">
                                         <Shield size={12} /> Access Role
                                     </p>
                                     <span className="text-xs font-bold text-blue-400 bg-blue-400/10 px-2 py-0.5 rounded border border-blue-400/20 uppercase">
-                                        {member.role}
+                                        {member.role || "employee"}
                                     </span>
                                 </div>
                             </div>
@@ -110,7 +111,7 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
                                 <div className="bg-white/5 p-3 rounded-2xl border border-white/5 text-center">
                                     <Calendar className="mx-auto mb-1 text-emerald-400" size={16} />
                                     <p className="text-[10px] text-gray-500 font-bold uppercase">Joined Date</p>
-                                    <p className="text-[11px] text-white font-bold">{new Date(member.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                                    <p className="text-[11px] text-white font-bold">{new Date(member.createdAt || 0).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                                 </div>
                             </div>
 
@@ -122,11 +123,11 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
                                 </p>
                             </div>
 
-                            <div>
+                            {taskId && (
                                 <button onClick={handleDeleteTask} className="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl font-bold transition-all text-sm">
                                     Delete Task
                                 </button>
-                            </div>
+                            )}
                         </div>
 
                         <div className="p-6 bg-white/5 flex gap-3">

@@ -1,115 +1,85 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { io, Socket } from "socket.io-client";
+import React, { useEffect, useMemo, useState } from "react";
+import { io } from "socket.io-client";
 import { useUserStore } from "../store/useUserStore";
 import toast from "react-hot-toast";
+import { SocketContext, type Notification } from "./SocketContext";
 
-interface Notification {
-    id: string;
+interface NotificationPayload {
+    userId: string;
     message: string;
-    type: string;
-    timestamp: Date;
-    read: boolean;
+    type?: string;
 }
-
-interface SocketContextType {
-    socket: Socket | null;
-    isConnected: boolean;
-    notifications: Notification[];
-    unreadCount: number;
-    clearNotifications: () => void;
-    markAsRead: (id: string) => void;
-}
-
-const SocketContext = createContext<SocketContextType>({ 
-    socket: null, 
-    isConnected: false, 
-    notifications: [], 
-    unreadCount: 0,
-    clearNotifications: () => {},
-    markAsRead: () => {}
-});
-
-export const useSocket = () => useContext(SocketContext);
 
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const user = useUserStore((state) => state.user);
-    const [socket, setSocket] = useState<Socket | null>(null);
+    const userId = useUserStore((state) => state.user?._id ?? state.user?.id);
+    const token = useUserStore((state) => state.token);
     const [isConnected, setIsConnected] = useState(false);
     const [notifications, setNotifications] = useState<Notification[]>([]);
 
-    const unreadCount = notifications.filter(n => !n.read).length;
-
-    const clearNotifications = () => setNotifications([]);
-    const markAsRead = (id: string) => {
-        setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
-    };
-
     useEffect(() => {
-        if (!user) {
-            if (socket) {
-                socket.disconnect();
-                setSocket(null);
-            }
-            return;
-        }
+        if (!userId || !token) return;
 
-        const socketUrl = import.meta.env.VITE_SOCKET_URL || import.meta.env.VITE_API_URL?.replace('/api', '') || "http://localhost:5001";
-        const newSocket = io(socketUrl, {
-            transports: ["websocket", "polling"],
+        const apiUrl = new URL(
+            import.meta.env.VITE_API_URL || "http://localhost:5001/api",
+            window.location.origin
+        );
+        const socketUrl = import.meta.env.VITE_SOCKET_URL || apiUrl.origin;
+        const socket = io(socketUrl, {
+            auth: { token },
         });
 
-        newSocket.on("connect", () => {
-            console.log("Socket connected:", newSocket.id);
-            setIsConnected(true);
-        });
-
-        newSocket.on("notification", (data: any) => {
-            console.log("Notification received:", data);
-            
-            if (data.userId === user.id || data.userId === user._id) {
-                const newNotification: Notification = {
-                    id: Math.random().toString(36).substr(2, 9),
-                    message: data.message,
-                    type: data.type || "general",
-                    timestamp: new Date(),
-                    read: false
-                };
-
-                setNotifications(prev => [newNotification, ...prev]);
-
-                toast.success(data.message, {
-                    duration: 6000,
-                    icon: '🚀',
-                    style: {
-                        borderRadius: '12px',
-                        background: '#0f172a',
-                        color: '#fff',
-                        border: '1px solid rgba(255,255,255,0.1)'
-                    },
-                });
-            }
-        });
-
-        newSocket.on("disconnect", () => {
+        socket.on("connect", () => setIsConnected(true));
+        socket.on("disconnect", () => setIsConnected(false));
+        socket.on("connect_error", (error) => {
             setIsConnected(false);
+            console.error("Socket connection failed:", error.message);
         });
+        socket.on("notification", (data: NotificationPayload) => {
+            if (String(data.userId) !== String(userId) || typeof data.message !== "string") {
+                return;
+            }
 
-        setSocket(newSocket);
+            const notification: Notification = {
+                id: crypto.randomUUID(),
+                userId: String(userId),
+                message: data.message,
+                type: data.type || "general",
+                timestamp: new Date(),
+                read: false,
+            };
+            setNotifications((previous) => [notification, ...previous]);
+            toast.success(data.message, { duration: 6000 });
+        });
 
         return () => {
-            newSocket.disconnect();
+            socket.disconnect();
         };
-    }, [user?.id, user?._id]);
+    }, [userId, token]);
+
+    const visibleNotifications = useMemo(
+        () => notifications.filter((notification) => notification.userId === String(userId)),
+        [notifications, userId]
+    );
+    const value = useMemo(() => ({
+        isConnected,
+        notifications: visibleNotifications,
+        unreadCount: visibleNotifications.filter((notification) => !notification.read).length,
+        clearNotifications: () => {
+            setNotifications((previous) =>
+                previous.filter((notification) => notification.userId !== String(userId))
+            );
+        },
+        markAsRead: (id: string) => {
+            setNotifications((previous) =>
+                previous.map((notification) =>
+                    notification.id === id ? { ...notification, read: true } : notification
+                )
+            );
+        },
+    }), [isConnected, visibleNotifications, userId]);
 
     return (
-        <SocketContext.Provider value={{ 
-            socket, 
-            isConnected, 
-            notifications, 
-            unreadCount, 
-            clearNotifications, 
-            markAsRead 
-        }}>
+        <SocketContext.Provider value={value}>
             {children}
         </SocketContext.Provider>
     );

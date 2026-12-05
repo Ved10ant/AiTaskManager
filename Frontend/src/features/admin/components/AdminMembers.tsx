@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchMembers } from "../services/adminService";
 import { Users, ChevronRight } from "lucide-react";
 import { MemberProfileModal } from "./MemberProfileModal";
+import type { AdminMember } from "../types";
 
 export const AdminMembers = () => {
-    const [members, setMembers] = useState<any[]>([]);
+    const [members, setMembers] = useState<AdminMember[]>([]);
     const [loading, setLoading] = useState(true);
-    const [selectedMember, setSelectedMember] = useState<any>(null);
+    const [selectedMember, setSelectedMember] = useState<AdminMember | null>(null);
     const [showModal, setShowModal] = useState(false);
 
     useEffect(() => {
@@ -42,9 +43,10 @@ export const AdminMembers = () => {
                                 <td className="p-3">{member.email}</td>
                                 <td className="p-3">
                                     <span className={`px-2 py-1 rounded-md text-xs font-bold ${member.role === 'admin' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'}`}>
-                                        {member.role.toUpperCase()}
+                                        {(member.role || "employee").toUpperCase()}
                                     </span>
                                 </td>
+                                <td className="p-3">{member.currentWorkload ?? 0}</td>
                                 <td className="p-3 text-right">
                                     <button 
                                         onClick={() => { setSelectedMember(member); setShowModal(true); }}

@@ -3,9 +3,10 @@ import { fetchTasks } from '../features/tasks/services/taskService';
 import { Users, Briefcase, CheckSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { motion } from 'framer-motion';
+import type { AssignedEmployee, TaskRecord } from '../features/tasks/types';
 
 const AllocatedTask = () => {
-    const [tasks, setTasks] = useState<any[]>([]);
+    const [tasks, setTasks] = useState<TaskRecord[]>([]);
     const [loading, setLoading] = useState(true);
 
     const loadData = () => {
@@ -33,10 +34,15 @@ const AllocatedTask = () => {
     }
 
     // Filter out unassigned tasks
-    const allocatedTasks = tasks.filter(task => task.assignedTo);
+    const allocatedTasks = tasks.filter(
+        (task): task is TaskRecord & { assignedTo: AssignedEmployee } => Boolean(task.assignedTo)
+    );
 
     // Group tasks by user
-    const usersWithTasks = allocatedTasks.reduce((acc, task) => {
+    const usersWithTasks = allocatedTasks.reduce<Record<string, {
+        user: AssignedEmployee;
+        tasks: (TaskRecord & { assignedTo: AssignedEmployee })[];
+    }>>((acc, task) => {
         const userId = task.assignedTo._id;
         if (!acc[userId]) {
             acc[userId] = {
@@ -46,7 +52,7 @@ const AllocatedTask = () => {
         }
         acc[userId].tasks.push(task);
         return acc;
-    }, {} as Record<string, { user: any, tasks: any[] }>);
+    }, {});
 
     const userArray = Object.values(usersWithTasks);
 
@@ -87,7 +93,7 @@ const AllocatedTask = () => {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {userArray.map((record: any, index: number) => (
+                        {userArray.map((record, index) => (
                             <motion.div
                                 initial={{ opacity: 0, y: 15 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -109,7 +115,7 @@ const AllocatedTask = () => {
                                         </div>
                                         <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 flex flex-col items-center">
                                             <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">Workload</span>
-                                            <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400">{record.tasks.filter((t: any) => t.status !== 'completed').length}</span>
+                                            <span className="text-lg font-bold text-indigo-600 dark:text-indigo-400">{record.tasks.filter((t) => t.status !== 'completed').length}</span>
                                         </div>
                                     </div>
                                     {record.user.skills && record.user.skills.length > 0 && (
@@ -130,7 +136,7 @@ const AllocatedTask = () => {
                                         Assigned Tasks
                                     </h4>
                                     <div className="space-y-3">
-                                        {record.tasks.map((task: any) => (
+                                        {record.tasks.map((task) => (
                                             <div key={task._id} className="p-3 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-indigo-200 dark:hover:border-indigo-700 transition-colors bg-gray-50 dark:bg-gray-900/50">
                                                 <div className="flex justify-between items-start mb-1">
                                                     <h5 className="font-medium text-gray-900 dark:text-white text-sm truncate pr-2" title={task.title}>
@@ -140,7 +146,7 @@ const AllocatedTask = () => {
                                                         task.status === 'in-progress' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
                                                             'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
                                                         }`}>
-                                                        {task.status.replace('-', ' ')}
+                                                        {(task.status || "pending").replace('-', ' ')}
                                                     </span>
                                                 </div>
                                                 {task.priority && (

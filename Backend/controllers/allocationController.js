@@ -5,7 +5,7 @@ import { findBestCandidate } from "../services/allocationService.js";
 export const allocateTask = async (req, res) => {
     try {
         console.log("Allocation request received:", req.body);
-        const { taskId, taskid, candidateId } = req.body;
+        const { taskId, taskid, candidateId } = req.body || {};
         const targetTaskId = taskId || taskid;
 
         if (!targetTaskId) {
@@ -13,7 +13,10 @@ export const allocateTask = async (req, res) => {
             return res.status(400).json({ message: "Task ID is required for allocation discovery" });
         }
 
-        const task = await Task.findById(targetTaskId);
+        const task = await Task.findOne({
+            _id: targetTaskId,
+            isDeleted: { $ne: true },
+        });
         if (!task) {
             console.error(`Task not found: ${targetTaskId}`);
             return res.status(404).json({ message: "Specified task was not found in database" });
@@ -24,6 +27,12 @@ export const allocateTask = async (req, res) => {
             console.log(`Manually assigning candidate ${candidateId} to task ${targetTaskId}`);
             const employee = await User.findById(candidateId);
             if (!employee) return res.status(404).json({ message: "Employee not found or invalid candidate" });
+            if (employee.role !== "employee") {
+                return res.status(400).json({ message: "Only employees can be assigned tasks" });
+            }
+            if (task.status === "completed") {
+                return res.status(409).json({ message: "Completed tasks cannot be reassigned" });
+            }
 
             const previousAssigneeId = task.assignedTo?.toString();
             const isReassignment = previousAssigneeId && previousAssigneeId !== employee._id.toString();
@@ -50,8 +59,8 @@ export const allocateTask = async (req, res) => {
             const populatedTask = await Task.findById(task._id).populate("assignedTo", "name email skills");
 
             if (req.io) {
-                req.io.emit("notification", {
-                    userId: employee._id,
+                req.io.to(String(employee._id)).emit("notification", {
+                    userId: String(employee._id),
                     message: `New task assigned: ${task.title}`,
                     type: "task_assignment"
                 });
@@ -81,10 +90,9 @@ export const allocateTask = async (req, res) => {
 
     } catch (error) {
         console.error("CRITICAL ERROR IN ALLOCATION:", error);
-        res.status(500).json({ 
-            message: "Internal error in task discovery workflow", 
-            error: error.message,
-            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+        res.status(500).json({
+            message: "Internal error in task discovery workflow",
+            ...(process.env.NODE_ENV === "development" ? { error: error.message } : {}),
         });
     }
 };
@@ -92,13 +100,16 @@ export const allocateTask = async (req, res) => {
 export const getBestCandidate = async (req, res) => {
   try {
     const { taskId } = req.params;
-    const task = await Task.findById(taskId);
+    const task = await Task.findOne({
+      _id: taskId,
+      isDeleted: { $ne: true },
+    });
     if (!task) return res.status(404).json({ message: "Task not found" });
 
     const result = await findBestCandidate(task);
     res.json(result);
   } catch (error) {
-    console.error("GET BEST CANDIDATE ERROR:", error);
-    res.status(500).json({ message: "Error finding candidate", error: error.message });
+    console.error("GET BEST CANDIDATE ERROR:", error.message);
+    res.status(500).json({ message: "Error finding candidate" });
   }
 };

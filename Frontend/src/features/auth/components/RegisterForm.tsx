@@ -9,6 +9,7 @@ const RegisterForm = () => {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [adminRegistrationSecret, setAdminRegistrationSecret] = useState("");
     const [role, setRole] = useState("employee");
     const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
     const setAuth = useUserStore((state) => state.setAuth);
@@ -39,16 +40,19 @@ const RegisterForm = () => {
                 email, 
                 password, 
                 role,
+                ...(role === "admin" ? { adminRegistrationSecret } : {}),
                 skills: selectedSkills 
             });
             setAuth(res.user, res.token);
             navigate("/dashboard");
-        } catch (err: any) {
-            console.error(err);
-            const message =
-                err?.response?.data?.message ||
-                err?.message ||
-                "Registration failed. Please try again.";
+        } catch (err: unknown) {
+            const response = (err as { response?: { data?: { message?: unknown } } } | null)?.response;
+            const apiMessage = response?.data?.message;
+            const message = typeof apiMessage === "string"
+                ? apiMessage
+                : err instanceof Error
+                    ? err.message
+                    : "Registration failed. Please try again.";
             alert(message);
         }
     };
@@ -66,6 +70,21 @@ const RegisterForm = () => {
                         required
                     />
                 </div>
+                {role === "admin" && (
+                    <div className="flex flex-col space-y-1">
+                        <label className="text-gray-400 text-xs uppercase font-bold ml-1 tracking-wider">
+                            Administrator Registration Key
+                        </label>
+                        <input
+                            type="password"
+                            value={adminRegistrationSecret}
+                            onChange={(e) => setAdminRegistrationSecret(e.target.value)}
+                            autoComplete="off"
+                            className="bg-white/5 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                            required
+                        />
+                    </div>
+                )}
                 <div className="flex flex-col space-y-1">
                     <label className="text-gray-400 text-xs uppercase font-bold ml-1 tracking-wider">Email Address</label>
                     <input

@@ -68,7 +68,8 @@ TaskManager is a modern, full-stack application designed to streamline task allo
    ```bash
    cd Backend
    npm install
-   # Create a .env file and add your MongoDB URI and JWT Secret
+   cp .env.example .env
+   # Set MONGO_URI and replace JWT_SECRET with a strong random value.
    npm run dev
    ```
 
@@ -76,8 +77,30 @@ TaskManager is a modern, full-stack application designed to streamline task allo
    ```bash
    cd ../Frontend
    npm install
+   cp .env.example .env
    npm run dev
    ```
+
+### Environment variables
+
+The backend reads `MONGO_URI`, `JWT_SECRET`, `PORT`, `NODE_ENV`, and `FRONTEND_URL`.
+`GEMINI_API_KEY` enables Gemini task analysis; without it, recommendations require
+manually entered task skills and use the stored/default difficulty estimate.
+`LEGITEMATE_USER` is the configured administrator email; administrator registration
+also requires the separately configured `ADMIN_REGISTRATION_SECRET`. The frontend
+reads `VITE_API_URL` and optionally `VITE_SOCKET_URL`.
+Use the `.env.example` files as templates only; never commit real environment files.
+
+For production, set `NODE_ENV=production`, configure `FRONTEND_URL` to the deployed
+frontend origin, set `VITE_API_URL` to the deployed API base ending in `/api`, and
+set `VITE_SOCKET_URL` to the API host origin. The backend exposes `/health` for
+database-aware health checks. The production build and live database/API workflows
+must be verified in the target hosting environment before deployment.
+
+### Checks
+
+Run the backend unit tests with `cd Backend && npm test`. Run frontend checks with
+`cd Frontend && npm run build` and `npm run lint`.
 
 ## 📝 License
 This project is licensed under the ISC License.

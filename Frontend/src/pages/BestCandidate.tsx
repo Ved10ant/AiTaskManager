@@ -1,51 +1,28 @@
 import toast from "react-hot-toast";
 import { assignTask } from "../features/allocation/services/allocationService";
 import { useState } from "react";
+import type { AllocationRecommendation } from "../features/allocation/types";
 
-type Candidate = {
-    id: string,
-    _id: string,
-    skills?: string[],
-    name: string,
-}
-type AllocateTask = {
-    candidate: Candidate,
-    score?: number,
-    reason?: string
-}
 type Props = {
-    data: AllocateTask,
+    data: AllocationRecommendation,
     taskId: string,
     onClose: () => void,
-    onAssigned?: (updatedTask?: any) => void;
+    onAssigned?: (updatedTask?: unknown) => void;
 }
 
 const BestCandidate: React.FC<Props> = ({ data, taskId, onClose, onAssigned }) => {
     const [assigning, setAssigning] = useState(false)
 
     const handleAssign = async () => {
+        if (assigning) return;
         setAssigning(true)
         try {
-            const result = await assignTask(taskId, data.candidate._id)
-            if (onAssigned) {
-                onAssigned(result)
-            }
-            onClose()
-        } catch (error) {
-            console.error("Error assigning task", error)
-        } finally {
-            setAssigning(false)
-        }
-        try {
-            setAssigning(true);
             const res = await assignTask(taskId, data.candidate._id);
             if (onAssigned) onAssigned(res);
             toast.success("Task assigned successfully");
             onClose();
-        } catch (err: any) {
-            console.error("Assign failed", err);
-            const message = err?.response?.data?.message ?? "Failed to assign task";
-            toast.error(message);
+        } catch {
+            toast.error("Failed to assign task");
         } finally {
             setAssigning(false);
         }

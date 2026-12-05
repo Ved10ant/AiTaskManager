@@ -4,38 +4,19 @@ import toast from "react-hot-toast";
 import ScoreMeter from "./ScoreMeter";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Sparkles, BrainCircuit, UserCheck, ShieldCheck, Cpu } from "lucide-react";
-
-type Candidate = {
-    id: string;
-    _id: string;
-    name: string;
-    skills?: string[];
-}
-
-type AIInsights = {
-    requiredSkills: string[];
-    difficulty: string;
-    estimatedHours: number;
-};
-
-type AllocationResult = {
-    candidate: Candidate;
-    score: number; // 0 to 1
-    reason?: string;
-    aiInsights?: AIInsights;
-};
+import type { AllocationRecommendation } from "../types";
 
 type Props = {
-    data: AllocationResult;
+    data: AllocationRecommendation;
     taskId: string;
     onClose: () => void;
-    onAssigned?: (updatedTask?: any) => void;
+    onAssigned?: (updatedTask?: unknown) => void;
 };
 
 const BestCandidateModal: React.FC<Props> = ({ data, taskId, onClose, onAssigned }) => {
     const [assigned, setAssigned] = useState(false);
 
-    const candidateId = data.candidate?._id || (data.candidate as any)?.id;
+    const candidateId = data.candidate?._id;
     
     const handleAssign = async () => {
         if (!candidateId || !taskId) {

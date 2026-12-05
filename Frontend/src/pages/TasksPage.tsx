@@ -8,15 +8,19 @@ import { TaskHistoryModal } from "../features/tasks/components/TaskHistoryModal"
 import { ArrowLeft, LayoutDashboard, Database, History } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUserStore } from "../store/useUserStore";
+import toast from "react-hot-toast";
 import SearchBar, {
     type TaskSortOption,
     type TaskViewMode
 } from "../features/tasks/components/SearchBar";
+import type { TaskMutation } from "../features/tasks/types";
+import type { AllocationRecommendation } from "../features/allocation/types";
 const TasksPage: React.FC = () => {
-    const { tasks, loading, error, loadData, createTask, updateTask, updateTaskStatus } = useTasks();
     const user = useUserStore((state) => state.user);
+    const { tasks, loading, error, loadData, createTask, updateTask, updateTaskStatus } =
+        useTasks(user?.role === "admin");
     const [creating, setCreating] = useState(false);
-    const [selectedTask, setSelectedTask] = useState<any>(null);
+    const [selectedTask, setSelectedTask] = useState<(AllocationRecommendation & { taskId: string }) | null>(null);
     const [showBestCandidate, setShowBestCandidate] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
 
@@ -26,23 +30,33 @@ const TasksPage: React.FC = () => {
     const [sortBy, setSortBy] = useState<TaskSortOption>("newest");
     const [viewMode, setViewMode] = useState<TaskViewMode>("list");
 
-    const handleCreate = async (payload: any) => {
+    const handleCreate = async (payload: TaskMutation) => {
         setCreating(true);
         try {
-            const taskId = await createTask(payload);
-            const allocationResult = await allocateTask(taskId._id);
-            setShowBestCandidate(true);
-            setSelectedTask(allocationResult);
-        } catch (error) {
-            console.error("Error creating task", error);
-            alert("Error creating task");
+            const createdTask = await createTask(payload);
+            await loadData();
+
+            try {
+                const allocationResult = await allocateTask(createdTask._id);
+                if (!allocationResult.candidate) {
+                    toast.error("Task created, but no eligible employee was found.");
+                    return;
+                }
+                setSelectedTask({ ...allocationResult, taskId: createdTask._id });
+                setShowBestCandidate(true);
+            } catch (allocationError) {
+                console.error("Task was created but recommendation failed", allocationError);
+                toast.error("Task created, but a recommendation could not be generated.");
+            }
+        } catch (createError) {
+            console.error("Task creation failed", createError);
+            toast.error("Failed to create task.");
         } finally {
             setCreating(false);
         }
     };
 
-    const handleAssigned = async (updatedTask: any) => {
-        setSelectedTask(updatedTask);
+    const handleAssigned = async () => {
         setShowBestCandidate(false);
         await loadData();
     };
@@ -50,7 +64,7 @@ const TasksPage: React.FC = () => {
     const handleRecommend = async (taskId: string) => {
         try {
             const data = await getBestCandidate(taskId);
-            setSelectedTask({ ...data, _id: taskId });
+            setSelectedTask({ ...data, taskId });
             setShowBestCandidate(true);
         } catch (error) {
             console.error("Failed to fetch recommendation", error);
@@ -63,6 +77,7 @@ const TasksPage: React.FC = () => {
 
         return tasks
             .filter((task) => {
+                if (task.isDeleted) return false;
                 if (statusFilter !== "all" && (task.status || "pending").toLowerCase() !== statusFilter) {
                     return false;
                 }
@@ -181,7 +196,7 @@ const TasksPage: React.FC = () => {
             {showBestCandidate && selectedTask && (
                 <BestCandidateModal
                     data={selectedTask}
-                    taskId={selectedTask._id}
+                    taskId={selectedTask.taskId}
                     onClose={() => setShowBestCandidate(false)}
                     onAssigned={handleAssigned}
                 />

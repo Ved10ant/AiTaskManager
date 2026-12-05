@@ -15,16 +15,23 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import { deleteTask } from "../services/taskService";
+import type { TaskRecord, TaskStatus } from "../types";
+
+const getApiErrorMessage = (error: unknown, fallback: string) => {
+    const response = (error as { response?: { data?: { message?: unknown } } } | null)?.response;
+    const message = response?.data?.message;
+    return typeof message === "string" ? message : fallback;
+};
 
 interface TaskDetailModalProps {
     isOpen: boolean;
     onClose: () => void;
-    task: any;
+    task: TaskRecord | null;
     isAdmin?: boolean;
     canUpdateStatus?: boolean;
-    onEdit?: (task: any) => void;
-    onReassign?: (task: any) => void;
-    onStatusChange?: (taskId: string, status: "pending" | "in-progress" | "completed") => Promise<void> | void;
+    onEdit?: (task: TaskRecord) => void;
+    onReassign?: (task: TaskRecord) => void;
+    onStatusChange?: (taskId: string, status: TaskStatus) => Promise<unknown> | unknown;
     onTaskDeleted?: (taskId: string) => Promise<void> | void;
 }
 
@@ -45,26 +52,18 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
     if (!task) return null;
 
-    const taskId = task._id || task.id;
+    const taskId = task._id;
     const allowStatusChange = isAdmin || canUpdateStatus;
 
-    const assignedUser =
-        typeof task.assignedTo === "object"
-            ? task.assignedTo
-            : typeof task.assignee === "object"
-                ? task.assignee
-                : null;
+    const assignedUser = task.assignedTo || task.assignee;
 
     const assignedName =
         assignedUser?.name ||
-        task.assignedTo?.name ||
         task.assigneeName ||
-        (typeof task.assignedTo === "string" ? task.assignedTo : null) ||
         "Unassigned";
 
     const assignedEmail =
         assignedUser?.email ||
-        task.assignedTo?.email ||
         task.assigneeEmail ||
         "";
 
@@ -92,6 +91,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
     const status = String(task.status || "PENDING").toUpperCase();
 
     const priority = String(task.priority || "MEDIUM").toUpperCase();
+    const requiredSkills = task.requiredSkills || [];
 
     const statusStyles: Record<string, string> = {
         PENDING: "bg-amber-500/10 text-amber-400 border-amber-500/20",
@@ -127,8 +127,8 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             await onStatusChange(taskId, newStatus);
 
             toast.success("Task status updated");
-        } catch (error: any) {
-            toast.error(error?.response?.data?.message || "Failed to update task status");
+        } catch (error: unknown) {
+            toast.error(getApiErrorMessage(error, "Failed to update task status"));
         } finally {
             setIsChangingStatus(false);
         }
@@ -147,8 +147,8 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             setShowDeleteConfirmation(false);
             onClose();
             await onTaskDeleted?.(taskId);
-        } catch (error: any) {
-            toast.error(error?.response?.data?.message || "Failed to delete task");
+        } catch (error: unknown) {
+            toast.error(getApiErrorMessage(error, "Failed to delete task"));
         } finally {
             setIsDeleting(false);
         }
@@ -262,8 +262,8 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
                                 <div className="flex flex-wrap gap-2">
 
-                                    {task.requiredSkills?.length > 0 ? (
-                                        task.requiredSkills.map(
+                                    {requiredSkills.length > 0 ? (
+                                        requiredSkills.map(
                                             (skill: string, index: number) => (
                                                 <span
                                                     key={`${skill}-${index}`}

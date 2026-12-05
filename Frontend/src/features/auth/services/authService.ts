@@ -12,6 +12,7 @@ export interface RegisterPayload {
     email: string;
     password: string;
     role?: string;
+    adminRegistrationSecret?: string;
     skills?: string[];
 }
 

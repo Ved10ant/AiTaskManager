@@ -5,16 +5,22 @@ const notFound = (req, res, next) => {
 };
 
 const errorHandler = (error, req, res, next) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
     // If we get a SyntaxError with status 400, it's likely a JSON parsing error
     if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
         return res.status(400).send({ message: 'Invalid JSON payload' });
     }
 
-    const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+    const statusCode = error.statusCode || error.status || (res.statusCode === 200 ? 500 : res.statusCode);
     res.status(statusCode);
     res.json({
-        message: error.message,
-        stack: process.env.NODE_ENV === 'production' ? null : error.stack,
+        message: statusCode >= 500 && process.env.NODE_ENV === "production"
+            ? "Internal server error"
+            : error.message,
+        ...(process.env.NODE_ENV === "production" ? {} : { stack: error.stack }),
     });
 };
 

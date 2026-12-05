@@ -14,9 +14,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useUserStore } from '../../store/useUserStore';
-import { useThemeStore } from '../../store/useThemeStore';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSocket } from '../../context/SocketProvider';
+import { useSocket } from '../../context/SocketContext';
 import { useTasks } from '../../features/tasks/hooks/useTasks';
 
 interface NavItem {
@@ -27,7 +26,6 @@ interface NavItem {
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useUserStore();
-  const { theme, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -46,8 +44,9 @@ export const Navbar: React.FC = () => {
       if (!isDuplicate) {
         displayNotifications.push({
           id: `hist-${t._id || t.id}`,
+          userId: String(user._id || user.id),
           message: `Assigned Task: ${t.title}`,
-          timestamp: t.createdAt || new Date(),
+          timestamp: t.createdAt ? new Date(t.createdAt) : new Date(),
           read: true,
           type: "history"
         });

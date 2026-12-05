@@ -1,17 +1,18 @@
 import axiosInstance from "../../../api/axiosInstance";
 import { endPoints } from "../../../api/endpoints";
+import type { AdminMember, TaskRequestRecord } from "../types";
 
 export const requestTaskClaim = async (taskId: string) => {
     const res = await axiosInstance.post(`${endPoints.tasks}/${taskId}/request`);
     return res.data;
 };
 
-export const fetchMembers = async () => {
+export const fetchMembers = async (): Promise<AdminMember[]> => {
     const res = await axiosInstance.get(endPoints.members);
     return res.data;
 };
 
-export const fetchTaskRequests = async () => {
+export const fetchTaskRequests = async (): Promise<TaskRequestRecord[]> => {
     const res = await axiosInstance.get(endPoints.adminRequests);
     return res.data;
 };

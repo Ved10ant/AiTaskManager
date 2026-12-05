@@ -1,29 +1,30 @@
 import { useState, useEffect, useCallback } from "react";
 import * as taskservices from "../services/taskService"
+import type { TaskMutation, TaskRecord, TaskStatus } from "../types";
 
-export const useTasks = () => {
-    const [tasks, setTasks] = useState<any[]>([])
-    const [error, setError] = useState<any>()
-    const [loading, setLoading] = useState<any>(false)
+export const useTasks = (includeDeleted = false) => {
+    const [tasks, setTasks] = useState<TaskRecord[]>([])
+    const [error, setError] = useState<unknown>(null)
+    const [loading, setLoading] = useState(false)
 
     const loadData = useCallback(async () => {
         setLoading(true)
         setError(null)
         try {
-            const taskData = await taskservices.fetchTasks()
+            const taskData = await taskservices.fetchTasks(includeDeleted)
             setTasks(taskData)
         } catch (error) {
             setError(error)
         } finally {
             setLoading(false)
         }
-    }, [])
+    }, [includeDeleted])
 
     useEffect(() => {
         loadData()
     }, [loadData])
 
-    const createTask = async (payload: any) => {
+    const createTask = async (payload: TaskMutation) => {
         setLoading(true)
         try {
             const createdTask = await taskservices.createTask(payload)
@@ -37,13 +38,13 @@ export const useTasks = () => {
         }
     }
 
-    const updateTask = async (id: string, payload: any) => {
+    const updateTask = async (id: string, payload: Partial<TaskMutation>) => {
         const updatedTask = await taskservices.updateTask(id, payload)
         await loadData()
         return updatedTask
     }
 
-    const updateTaskStatus = async (id: string, status: "pending" | "in-progress" | "completed") => {
+    const updateTaskStatus = async (id: string, status: TaskStatus) => {
         const updatedTask = await taskservices.updateTaskStatus(id, status)
         setTasks((prev) => prev.map((t) => (t._id === id ? updatedTask : t)))
         return updatedTask

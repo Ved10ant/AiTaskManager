@@ -3,15 +3,17 @@ import { createPortal } from "react-dom";
 import { X, History, Trash2, CheckCircle2, Clock, Tag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useUserStore } from "../../../store/useUserStore";
+import type { TaskRecord } from "../types";
 
 interface TaskHistoryModalProps {
     isOpen: boolean;
     onClose: () => void;
-    tasks: any[];
+    tasks: TaskRecord[];
 }
 
 export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onClose, tasks }) => {
     const user = useUserStore((state) => state.user);
+    const userId = user?._id || user?.id;
 
     if (!isOpen) return null;
 
@@ -23,12 +25,12 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
             return (
                 !t.isDeleted &&
                 t.status === "completed" &&
-                (t.assignedTo?._id === user?.id || t.assignedTo?.id === user?.id)
+                (t.assignedTo?._id === userId || t.assignedTo?.id === userId)
             );
         }
     });
 
-    const getPriorityColor = (priority: string) => {
+    const getPriorityColor = (priority?: string) => {
         switch (priority?.toLowerCase()) {
             case "high":
                 return "text-red-400 bg-red-400/10 border-red-400/20";
@@ -88,7 +90,7 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                                     No task history available.
                                 </div>
                             ) : (
-                                historyTasks.map((task: any) => (
+                                historyTasks.map((task) => (
                                     <div
                                         key={task._id}
                                         className={`p-5 border ${
@@ -125,7 +127,7 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                                             </div>
                                             <p className="text-gray-400 text-sm mb-3">
                                                 {(task.description || "").substring(0, 100)}
-                                                {task.description?.length > 100 ? "..." : ""}
+                                                {(task.description?.length ?? 0) > 100 ? "..." : ""}
                                             </p>
                                             <div className="flex flex-wrap gap-2 mb-2">
                                                 {task.requiredSkills?.map((skill: string, idx: number) => (
@@ -142,7 +144,7 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                                         <div className="flex flex-col items-start md:items-end gap-2 text-sm text-gray-400 min-w-[150px]">
                                             <span className="flex items-center gap-1">
                                                 <Clock size={14} className="text-purple-400" /> Due:{" "}
-                                                {new Date(task.deadline).toLocaleDateString()}
+                                                {task.deadline ? new Date(task.deadline).toLocaleDateString() : "No deadline"}
                                             </span>
                                             {task.assignedTo && (
                                                 <div className="mt-1 flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">

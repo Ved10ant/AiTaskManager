@@ -1,6 +1,11 @@
 import axios from "axios"
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+if (import.meta.env.PROD && !configuredApiUrl) {
+    throw new Error("VITE_API_URL must be configured for production builds");
+}
+
+const API_URL = configuredApiUrl || "http://localhost:5001/api";
 
 const axiosinstance = axios.create({
     baseURL: API_URL,

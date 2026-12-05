@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PlusCircle, Save, Sparkles } from "lucide-react";
+import type { TaskStatus } from "../types";
 
 export interface TaskFormValues {
     title: string;
@@ -7,7 +8,7 @@ export interface TaskFormValues {
     requiredSkills: string[];
     deadline: string;
     priority: string;
-    status?: string;
+    status?: TaskStatus;
 }
 
 interface TaskFormInitialData {
@@ -16,7 +17,7 @@ interface TaskFormInitialData {
     title?: string;
     description?: string;
     requiredSkills?: string[];
-    deadline?: string;
+    deadline?: string | Date | null;
     priority?: string;
     status?: string;
 }
@@ -29,7 +30,7 @@ interface TaskFormProps {
     onCancel?: () => void;
 }
 
-const formatDateInput = (value?: string) => {
+const formatDateInput = (value?: string | Date | null) => {
     if (!value) return "";
     const parsed = new Date(value);
     return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString().split("T")[0];
@@ -50,7 +51,11 @@ export const TaskForm = ({
     );
     const [deadline, setDeadline] = useState<string>(formatDateInput(initialData?.deadline));
     const [priority, setPriority] = useState<string>((initialData?.priority || "medium").toLowerCase());
-    const [status, setStatus] = useState<string>((initialData?.status || "pending").toLowerCase());
+    const [status, setStatus] = useState<TaskStatus>(
+        initialData?.status === "in-progress" || initialData?.status === "completed"
+            ? initialData.status
+            : "pending"
+    );
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -137,7 +142,12 @@ export const TaskForm = ({
                     {isEdit && (
                         <select
                             value={status}
-                            onChange={(e) => setStatus(e.target.value)}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (value === "pending" || value === "in-progress" || value === "completed") {
+                                    setStatus(value);
+                                }
+                            }}
                             className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
                             style={{ backgroundColor: "#1e1b4b" }}
                         >

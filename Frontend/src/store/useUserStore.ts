@@ -44,8 +44,8 @@ export const useUserStore = create<UserStore>((set) => ({
         set({ token });
     },
     logout: () => {
-        localStorage.removeItem('token'),
-            localStorage.removeItem('user')
-        set({ user: null, token: null })
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        set({ user: null, token: null });
     }
 }))
