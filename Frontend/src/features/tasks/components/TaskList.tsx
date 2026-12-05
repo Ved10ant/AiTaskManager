@@ -52,8 +52,8 @@ export const TaskList = ({
     const [isEditOpen, setIsEditOpen] = useState(false);
 
 
-    if (loading) return <div className="text-gray-400 p-4 border border-white/10 bg-white/5 rounded-2xl animate-pulse">Loading tasks...</div>;
-    if (error) return <div className="text-red-400 p-4 border border-red-500/30 bg-red-500/10 rounded-2xl">Failed to load tasks.</div>;
+    if (loading) return <div className="animate-pulse rounded-xl border border-neutral-200 bg-white p-5 text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">Loading tasks...</div>;
+    if (error) return <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">Failed to load tasks.</div>;
 
     // authController returns `_id`, while TaskList checks `user?.id`!
     const currentUserId = user?._id || user?.id;
@@ -61,14 +61,14 @@ export const TaskList = ({
         ? tasks.filter(t => !t.isDeleted)
         : tasks.filter(t => !t.isDeleted && (!t.assignedTo || t.assignedTo._id === currentUserId));
 
-    if (visibleTasks.length === 0) return <div className="text-gray-400 p-4 border border-white/10 bg-white/5 rounded-2xl text-center">No tasks available matching your criteria.</div>;
+    if (visibleTasks.length === 0) return <div className="rounded-xl border border-neutral-200 bg-white px-5 py-12 text-center text-sm text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900">No tasks match your current filters.</div>;
 
     const getPriorityColor = (priority?: string) => {
         switch (priority?.toLowerCase()) {
-            case 'high': return 'text-red-400 bg-red-400/10 border-red-400/20';
-            case 'medium': return 'text-amber-400 bg-amber-400/10 border-amber-400/20';
-            case 'low': return 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20';
-            default: return 'text-gray-400 bg-gray-400/10 border-gray-400/20';
+            case 'high': return 'text-red-700 bg-red-50 border-red-200 dark:text-red-300 dark:bg-red-950/40 dark:border-red-900';
+            case 'medium': return 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900';
+            case 'low': return 'text-neutral-700 bg-neutral-100 border-neutral-200 dark:text-neutral-300 dark:bg-neutral-800 dark:border-neutral-700';
+            default: return 'text-neutral-600 bg-neutral-100 border-neutral-200 dark:text-neutral-300 dark:bg-neutral-800 dark:border-neutral-700';
         }
     }
 
@@ -135,9 +135,9 @@ export const TaskList = ({
     );
 
     const boardColumns: { key: "pending" | "in-progress" | "completed"; title: string; badgeClass: string }[] = [
-        { key: "pending", title: "Pending", badgeClass: "text-amber-400 bg-amber-500/10 border-amber-500/20" },
-        { key: "in-progress", title: "In Progress", badgeClass: "text-blue-400 bg-blue-500/10 border-blue-500/20" },
-        { key: "completed", title: "Completed", badgeClass: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20" },
+        { key: "pending", title: "Pending", badgeClass: "text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-900" },
+        { key: "in-progress", title: "In Progress", badgeClass: "text-blue-700 bg-blue-50 border-blue-200 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-900" },
+        { key: "completed", title: "Completed", badgeClass: "text-green-700 bg-green-50 border-green-200 dark:text-green-300 dark:bg-green-950/40 dark:border-green-900" },
     ];
 
     return (
@@ -151,16 +151,16 @@ export const TaskList = ({
                         return (
                             <div
                                 key={col.key}
-                                className="bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col gap-3 min-h-[260px]"
+                                className="flex min-h-[260px] flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900"
                             >
-                                <div className="flex items-center justify-between px-1 pb-2 border-b border-white/10">
-                                    <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full border ${col.badgeClass}`}>
+                                <div className="flex items-center justify-between border-b border-neutral-200 px-1 pb-2 dark:border-neutral-800">
+                                    <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${col.badgeClass}`}>
                                         {col.title}
                                     </span>
-                                    <span className="text-xs text-gray-400 font-semibold">{colTasks.length}</span>
+                                    <span className="text-xs font-medium text-neutral-500">{colTasks.length}</span>
                                 </div>
                                 {colTasks.length === 0 ? (
-                                    <p className="text-xs text-gray-500 italic text-center py-6">No tasks</p>
+                                    <p className="py-6 text-center text-xs text-neutral-500">No tasks</p>
                                 ) : (
                                     colTasks.map((task) => (
                                         <div
@@ -169,21 +169,21 @@ export const TaskList = ({
                                                 setSelectedTask(task);
                                                 setIsTaskDetailOpen(true);
                                             }}
-                                            className="p-3.5 rounded-xl bg-black/30 border border-white/10 hover:bg-white/10 transition-colors cursor-pointer space-y-2"
+                                            className="cursor-pointer space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:bg-neutral-800"
                                         >
                                             <div className="flex items-start justify-between gap-2">
-                                                <h4 className="font-semibold text-sm text-white line-clamp-2">{task.title}</h4>
-                                                <span className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border shrink-0 ${getPriorityColor(task.priority)}`}>
+                                                <h4 className="line-clamp-2 text-sm font-semibold text-neutral-900 dark:text-white">{task.title}</h4>
+                                                <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium ${getPriorityColor(task.priority)}`}>
                                                     {(task.priority || "Normal").toUpperCase()}
                                                 </span>
                                             </div>
                                             {task.deadline && (
-                                                <p className="text-[11px] text-gray-400 flex items-center gap-1">
+                                                <p className="flex items-center gap-1 text-[11px] text-neutral-500">
                                                     <Clock size={12} /> Due: {new Date(task.deadline).toLocaleDateString()}
                                                 </p>
                                             )}
                                             {task.assignedTo?.name && (
-                                                <p className="text-[11px] text-cyan-300 truncate">
+                                                <p className="truncate text-[11px] text-neutral-600 dark:text-neutral-400">
                                                     Assigned: {task.assignedTo.name}
                                                 </p>
                                             )}
@@ -199,22 +199,22 @@ export const TaskList = ({
                 <div onClick={() => {
                     setSelectedTask(task);
                     setIsTaskDetailOpen(true);
-                }} key={task._id} className="p-5 border w-500 transition-colors rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/5 border-white/10 hover:bg-white/10 w-full cursor-pointer">
+                }} key={task._id} className="flex w-full cursor-pointer flex-col items-start justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-4 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/70 md:flex-row md:items-center">
                     <div className="flex-1 w-full">
                         <div className="flex items-center gap-3 mb-2">
-                            <h3 className={`font-bold text-lg ${user?.role === 'admin' ? 'text-white' : 'text-gray-400'}`}>{task.title}</h3>
-                            <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${getPriorityColor(task.priority)}`}>
+                            <h3 className="text-base font-semibold text-neutral-900 dark:text-white">{task.title}</h3>
+                            <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getPriorityColor(task.priority)}`}>
                                 {(task.priority || 'Normal').toUpperCase()}
                             </span>
                         </div>
-                        <p className="text-sm mb-3 text-gray-400">
+                        <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
                             {(task.description || "").substring(0, 100)}
                             {(task.description?.length ?? 0) > 100 ? '...' : ''}
                         </p>
 
                         <div className="flex flex-wrap gap-2 mb-2">
                             {task.requiredSkills?.map((skill: string, idx: number) => (
-                                <span key={idx} className="flex items-center gap-1 text-xs text-cyan-300 bg-cyan-900/30 px-2 py-1 rounded-md">
+                                <span key={idx} className="flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                                     <Tag size={12} /> {skill}
                                 </span>
                             ))}
@@ -222,20 +222,20 @@ export const TaskList = ({
                     </div>
 
                     <div className="flex flex-col items-start md:items-end gap-2 text-sm min-w-[150px] w-full md:w-auto">
-                        <span className="flex items-center gap-1 text-gray-400">
-                            <Clock size={14} className={user?.role === 'admin' ? 'text-gray-400' : 'text-purple-400'} />
+                        <span className="flex items-center gap-1 text-neutral-500">
+                            <Clock size={14} className="text-neutral-400" />
                             Due: {task.deadline ? new Date(task.deadline).toLocaleDateString() : "No deadline"}
                         </span>
                         <span className="flex items-center gap-1 text-gray-400">
-                            {task.status === 'completed' ? <CheckCircle2 size={14} className="text-emerald-400" /> : <AlertCircle size={14} className="text-amber-400" />}
-                            Status: <span className="capitalize font-medium">{task.status || "pending"}</span>
+                            {task.status === 'completed' ? <CheckCircle2 size={14} className="text-green-600" /> : <AlertCircle size={14} className="text-amber-600" />}
+                            Status: <span className="font-medium capitalize text-neutral-700 dark:text-neutral-300">{task.status || "pending"}</span>
                             {user?.role === 'admin' && task.status === 'pending' && (
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         handleAllocate(task._id);
                                     }}
-                                    className="ml-2 px-2.5 py-0.5 text-xs font-semibold rounded-lg bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/30 transition-colors"
+                                    className="ml-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
                                 >
                                     Allocate
                                 </button>
@@ -244,11 +244,11 @@ export const TaskList = ({
 
 
                         {task.assignedTo ? (
-                            <div className="mt-1 flex items-center gap-2 px-3 py-1 rounded-full border bg-white/10 border-white/10">
-                                <div className="w-5 h-5 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center text-white text-[10px] font-bold">
+                            <div className="mt-1 flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 dark:border-neutral-700 dark:bg-neutral-800">
+                                <div className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-[10px] font-semibold text-neutral-700 dark:bg-neutral-700 dark:text-neutral-100">
                                     {task.assignedTo.name?.charAt(0)}
                                 </div>
-                                <span className="font-medium text-xs truncate max-w-[100px] text-gray-300">{task.assignedTo.name}</span>
+                                <span className="max-w-[100px] truncate text-xs font-medium text-neutral-700 dark:text-neutral-300">{task.assignedTo.name}</span>
                                 {user?.role === 'admin' && (
                                     <button
                                         onClick={(e) => {
@@ -257,7 +257,7 @@ export const TaskList = ({
                                             setSelectedTaskId(task._id);
                                             setShowProfile(true);
                                         }}
-                                        className="p-1 rounded transition-colors text-gray-400 hover:bg-gray-400/20"
+                                        className="rounded p-1 text-neutral-500 transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
                                     >
                                         <ChevronRight size={14} />
                                     </button>
@@ -271,20 +271,20 @@ export const TaskList = ({
                                             e.stopPropagation();
                                             handleRequest(task._id);
                                         }}
-                                        className="text-xs flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-2 rounded-lg transition-colors border border-indigo-500/50 shadow-lg shadow-indigo-500/20 font-bold"
+                                        className="flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
                                     >
                                         <CheckCircle2 size={14} /> Request Claim
                                     </button>
 
                                     <div className="flex items-center justify-between gap-2 mt-1">
-                                        <span className="text-xs text-gray-500 italic">Unassigned</span>
+                                        <span className="text-xs text-neutral-500">Unassigned</span>
                                         {onRecommend && (
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     onRecommend(task._id);
                                                 }}
-                                                className="text-[10px] flex items-center gap-1.5 bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-400 px-3 py-1.5 rounded-lg transition-all border border-cyan-500/30 font-bold uppercase tracking-wider"
+                                                className="flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950/70"
                                             >
                                                 <Sparkles size={12} /> Recommended
                                             </button>
@@ -352,14 +352,15 @@ export const TaskList = ({
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
                     <div
                         onClick={() => setAllocateTaskId(undefined)}
-                        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                     />
-                    <div className="relative w-full max-w-lg bg-gray-950 border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]">
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                            <h3 className="text-lg font-bold text-white">Select Employee to Allocate</h3>
+                    <div className="relative flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900">
+                        <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
+                            <h3 className="text-lg font-semibold">Select employee to allocate</h3>
                             <button
                                 onClick={() => setAllocateTaskId(undefined)}
-                                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                                aria-label="Close employee allocation"
+                                className="rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-800"
                             >
                                 <X size={18} />
                             </button>
@@ -367,20 +368,20 @@ export const TaskList = ({
 
                         <div className="p-4 overflow-y-auto flex flex-col gap-3">
                             {employees.length === 0 ? (
-                                <p className="text-sm text-gray-400 text-center py-6">No employees available.</p>
+                                <p className="py-6 text-center text-sm text-neutral-500">No employees available.</p>
                             ) : (
                                 employees.map((emp) => (
                                     <div
                                         key={emp._id}
-                                        className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                                        className="flex items-center justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-3.5 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:bg-neutral-800"
                                     >
                                         <div className="flex items-center gap-3 min-w-0">
-                                            <div className="w-9 h-9 rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 flex items-center justify-center text-white text-sm font-bold shrink-0">
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-sm font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                                                 {emp.name?.charAt(0)}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="text-sm font-semibold text-white truncate">{emp.name}</p>
-                                                <p className="text-xs text-gray-400">
+                                                <p className="truncate text-sm font-semibold text-neutral-900 dark:text-white">{emp.name}</p>
+                                                <p className="text-xs text-neutral-500">
                                                     Workload: {emp.currentWorkload ?? 0} •{" "}
                                                     <span className="capitalize">{emp.availabilityStatus || "available"}</span>
                                                 </p>
@@ -389,7 +390,7 @@ export const TaskList = ({
                                                         {emp.skills?.map((skill: string, idx: number) => (
                                                             <span
                                                                 key={idx}
-                                                                className="text-[10px] text-cyan-300 bg-cyan-900/30 px-1.5 py-0.5 rounded"
+                                                                className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
                                                             >
                                                                 {skill}
                                                             </span>
@@ -401,7 +402,7 @@ export const TaskList = ({
 
                                         <button
                                             onClick={() => handleConfirmAllocation(emp._id)}
-                                            className="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-purple-600 text-white hover:opacity-90 transition-opacity"
+                                            className="shrink-0 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-blue-700"
                                         >
                                             Allocate
                                         </button>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PlusCircle, Save, Sparkles } from "lucide-react";
+import { Save, Sparkles } from "lucide-react";
 import type { TaskStatus } from "../types";
 
 export interface TaskFormValues {
@@ -82,65 +82,76 @@ export const TaskForm = ({
     return (
         <form
             onSubmit={handleSubmit}
-            className={
-                isEdit
-                    ? "space-y-4"
-                    : "bg-white/5 backdrop-blur-md border border-white/10 p-6 rounded-2xl space-y-4 shadow-xl"
-            }
+            className="space-y-4"
         >
-            {!isEdit && (
-                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                    <PlusCircle className="text-cyan-400" /> New Task
-                </h2>
-            )}
-            <div className="grid grid-cols-1 gap-4">
-                <input
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                    <label htmlFor="task-title" className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Task title</label>
+                    <input
+                        id="task-title"
+                        required
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="e.g. Build the reporting API"
+                        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
+                    />
+                </div>
+                <div>
+                    <label htmlFor="task-deadline" className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Deadline</label>
+                    <input
+                        id="task-deadline"
+                        required
+                        value={deadline}
+                        onChange={(e) => setDeadline(e.target.value)}
+                        type="date"
+                        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                    />
+                </div>
+                <div>
+                    <label htmlFor="task-priority" className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Priority</label>
+                    <select
+                        id="task-priority"
+                        value={priority}
+                        onChange={(e) => setPriority(e.target.value)}
+                        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
+                    >
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label htmlFor="task-description" className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Description</label>
+                <textarea
+                    id="task-description"
                     required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Task Title (e.g. Build API)"
-                    className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-500"
-                />
-                <input
-                    required
-                    value={deadline}
-                    onChange={(e) => setDeadline(e.target.value)}
-                    type="date"
-                    className="w-full bg-black/30 border border-white/10 text-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Describe the work and expected outcome"
+                    rows={isEdit ? 4 : 3}
+                    className="w-full resize-y rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
                 />
             </div>
 
-            <textarea
-                required
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Detailed description..."
-                rows={isEdit ? 4 : 3}
-                className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-500"
-            />
-
-            <div className="grid grid-cols-1 gap-4">
+            <div>
+                <label htmlFor="task-skills" className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Required skills</label>
                 <input
+                    id="task-skills"
                     required
                     value={requiredSkills}
                     onChange={(e) => setRequiredSkills(e.target.value)}
-                    placeholder="Required skills (e.g. React, Node)"
-                    className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-500"
+                    placeholder="Comma-separated, e.g. React, Node.js"
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
                 />
-                <div className={`grid gap-4 ${isEdit ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-                    <select
-                        value={priority}
-                        onChange={(e) => setPriority(e.target.value)}
-                        className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
-                        style={{ backgroundColor: "#1e1b4b" }}
-                    >
-                        <option value="low">Low Priority</option>
-                        <option value="medium">Medium Priority</option>
-                        <option value="high">High Priority</option>
-                    </select>
+            </div>
 
-                    {isEdit && (
+            {isEdit && (
+                <div>
+                    <label htmlFor="task-status" className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">Status</label>
                         <select
+                            id="task-status"
                             value={status}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -148,16 +159,14 @@ export const TaskForm = ({
                                     setStatus(value);
                                 }
                             }}
-                            className="w-full bg-black/30 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
-                            style={{ backgroundColor: "#1e1b4b" }}
+                            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
                         >
                             <option value="pending">Pending</option>
                             <option value="in-progress">In Progress</option>
                             <option value="completed">Completed</option>
                         </select>
-                    )}
                 </div>
-            </div>
+            )}
 
             <div className={`pt-2 flex gap-3 ${isEdit ? "justify-end" : ""}`}>
                 {isEdit && onCancel && (
@@ -165,7 +174,7 @@ export const TaskForm = ({
                         type="button"
                         onClick={onCancel}
                         disabled={creating}
-                        className="flex-1 py-3 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 rounded-xl font-bold transition-all disabled:opacity-50"
+                        className="flex-1 rounded-lg border border-neutral-300 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
                     >
                         Cancel
                     </button>
@@ -173,19 +182,19 @@ export const TaskForm = ({
                 <button
                     type="submit"
                     disabled={creating}
-                    className={`${isEdit ? "flex-[2]" : "w-full"} py-3 bg-gradient-to-r from-cyan-500 to-purple-600 text-white rounded-xl font-bold hover:opacity-90 active:scale-95 transition-all shadow-lg flex justify-center items-center gap-2 disabled:opacity-50`}
+                    className={`${isEdit ? "flex-[2]" : "w-full"} flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50`}
                 >
                     {creating
                         ? isEdit
                             ? "Saving..."
-                            : "Processing..."
+                            : "Analyzing task..."
                         : isEdit ? (
                             <>
                                 <Save size={18} /> Save Changes
                             </>
                         ) : (
                             <>
-                                <Sparkles size={18} /> Allocate Candidate
+                                <Sparkles size={16} /> Create and recommend
                             </>
                         )}
                 </button>

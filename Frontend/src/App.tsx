@@ -6,13 +6,12 @@ import ProtectedRoute from "./components/shared/ProtectedRoutes"
 import { useEffect } from "react"
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import RegisterPage from "./pages/RegisterPage";
-import { Navbar } from "./components/layout/Navbar"
+import AppShell from "./components/layout/AppShell"
 import RequestPage from "./pages/RequestPage"
 import AllocatedTask from "./pages/AllocatedTask"
 import Setting from "./pages/Setting"
-import DynamicBackground from "./components/layout/DynamicBackground"
+import TeamMemberList from "./pages/TeamMemberList"
 import { SocketProvider } from "./context/SocketProvider"
-import { Toaster } from "react-hot-toast"
 
 function AppRoutes() {
   const { refreshProfile, logout } = useAuth();
@@ -28,51 +27,14 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <Navbar />
-            <DashboardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/tasks"
-        element={
-          <ProtectedRoute>
-            <Navbar />
-            <TaskPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/requests"
-        element={
-          <ProtectedRoute>
-            <Navbar />
-            <RequestPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/allocate"
-        element={
-          <ProtectedRoute>
-            <Navbar />
-            <AllocatedTask />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <Navbar />
-            <Setting />
-          </ProtectedRoute>
-        }
-      />
+      <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/tasks" element={<TaskPage />} />
+        <Route path="/members" element={<TeamMemberList />} />
+        <Route path="/requests" element={<RequestPage />} />
+        <Route path="/allocate" element={<AllocatedTask />} />
+        <Route path="/settings" element={<Setting />} />
+      </Route>
       <Route path="*" element={<NavigateToFallback />} />
 
     </Routes>
@@ -87,8 +49,6 @@ export default function App() {
   return (
     <BrowserRouter>
       <SocketProvider>
-        <DynamicBackground />
-        <Toaster position="top-right" />
         <AppRoutes />
       </SocketProvider>
     </BrowserRouter>

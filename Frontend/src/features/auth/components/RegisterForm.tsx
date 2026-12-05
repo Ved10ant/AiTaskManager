@@ -2,6 +2,7 @@ import { useState } from "react";
 import { registerUser } from "../services/authService";
 import { useUserStore } from "../../../store/useUserStore";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Code, Cpu, Terminal, Palette, Database, Layers } from "lucide-react";
 
@@ -53,71 +54,76 @@ const RegisterForm = () => {
                 : err instanceof Error
                     ? err.message
                     : "Registration failed. Please try again.";
-            alert(message);
+            toast.error(message);
         }
     };
 
     return (
         <form onSubmit={handleRegister} className="flex flex-col gap-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="flex flex-col space-y-1">
-                    <label className="text-gray-400 text-xs uppercase font-bold ml-1 tracking-wider">Full Name</label>
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="register-name" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Full name</label>
                     <input
+                        id="register-name"
                         placeholder="John Doe"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="bg-white/5 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-600"
+                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
                         required
                     />
                 </div>
                 {role === "admin" && (
-                    <div className="flex flex-col space-y-1">
-                        <label className="text-gray-400 text-xs uppercase font-bold ml-1 tracking-wider">
-                            Administrator Registration Key
+                    <div className="flex flex-col gap-1.5">
+                        <label htmlFor="register-admin-secret" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                            Administrator registration key
                         </label>
                         <input
+                            id="register-admin-secret"
                             type="password"
                             value={adminRegistrationSecret}
                             onChange={(e) => setAdminRegistrationSecret(e.target.value)}
                             autoComplete="off"
-                            className="bg-white/5 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                            className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
                             required
                         />
                     </div>
                 )}
-                <div className="flex flex-col space-y-1">
-                    <label className="text-gray-400 text-xs uppercase font-bold ml-1 tracking-wider">Email Address</label>
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="register-email" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Email address</label>
                     <input
+                        id="register-email"
                         type="email"
                         placeholder="john@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="bg-white/5 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-600"
+                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
                         required
                     />
                 </div>
             </div>
 
-            <div className="flex flex-col space-y-1">
-                <label className="text-gray-400 text-xs uppercase font-bold ml-1 tracking-wider">Password</label>
+            <div className="flex flex-col gap-1.5">
+                <label htmlFor="register-password" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Password</label>
                 <input
+                    id="register-password"
                     type="password"
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="bg-white/5 border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all placeholder:text-gray-600"
+                    className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
                     required
                 />
             </div>
             
             {/* Role & Skills Selection (Skills only for employees) */}
             <div className="flex flex-col space-y-4">
-                <div className="flex flex-col space-y-1">
-                    <label className="text-gray-400 text-xs uppercase font-bold ml-1 tracking-wider">Account Role</label>
+                <div className="flex flex-col gap-1.5">
+                    <label htmlFor="register-role" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Account role</label>
                     <select
+                        id="register-role"
                         value={role}
                         onChange={(e) => setRole(e.target.value)}
-                        className="bg-[#1e1b4b] border border-white/10 text-white p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white"
                     >
                         <option value="employee">Employee / Developer</option>
                         <option value="admin">Administrator (Restricted)</option>
@@ -130,10 +136,10 @@ const RegisterForm = () => {
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            className="bg-indigo-500/5 border border-indigo-500/10 rounded-2xl p-4 overflow-hidden"
+                            className="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950"
                         >
-                            <label className="text-cyan-400 text-[10px] uppercase font-black mb-3 block flex items-center gap-1.5">
-                                <Sparkles size={12} /> Tech Stack & Skills Checklist
+                            <label className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                                <Sparkles size={14} /> Skills
                             </label>
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                 {SKILL_OPTIONS.map((skill) => (
@@ -143,28 +149,28 @@ const RegisterForm = () => {
                                         onClick={() => toggleSkill(skill.label)}
                                         className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
                                             selectedSkills.includes(skill.label)
-                                                ? "bg-purple-600/20 border-purple-500 text-white shadow-[0_0_15px_rgba(168,85,247,0.15)]"
-                                                : "bg-black/20 border-white/5 text-gray-500 hover:border-white/20"
+                                                ? "border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-300"
+                                                : "border-neutral-200 bg-white text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800"
                                         }`}
                                     >
-                                        <span className={selectedSkills.includes(skill.label) ? "text-purple-400" : "text-gray-600"}>
+                                        <span className={selectedSkills.includes(skill.label) ? "text-blue-600 dark:text-blue-400" : "text-neutral-400"}>
                                             {skill.icon}
                                         </span>
                                         {skill.label}
                                     </button>
                                 ))}
                             </div>
-                            <p className="text-[10px] text-gray-500 mt-3 italic">* AI uses these skills for automated task allocation and scoring.</p>
+                            <p className="mt-3 text-xs text-neutral-500">These skills help match you with relevant tasks.</p>
                         </motion.div>
                     )}
                 </AnimatePresence>
             </div>
 
             <button 
-                type="submit" 
-                className="mt-2 relative overflow-hidden bg-gradient-to-r from-cyan-500 to-purple-600 text-white py-4 rounded-2xl font-black text-sm uppercase tracking-[0.2em] hover:opacity-90 active:scale-[0.98] transition-all shadow-xl shadow-purple-500/20"
+                type="submit"
+                className="mt-2 rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
             >
-                Confirm Intelligence Onboarding
+                Create account
             </button>
         </form>
     );

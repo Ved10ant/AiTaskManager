@@ -5,8 +5,7 @@ import BestCandidateModal from "../features/allocation/components/BestCandidateM
 import { TaskForm } from "../features/tasks/components/TaskForm";
 import { TaskList } from "../features/tasks/components/TaskList";
 import { TaskHistoryModal } from "../features/tasks/components/TaskHistoryModal";
-import { ArrowLeft, LayoutDashboard, Database, History } from "lucide-react";
-import { Link } from "react-router-dom";
+import { History, Plus, X } from "lucide-react";
 import { useUserStore } from "../store/useUserStore";
 import toast from "react-hot-toast";
 import SearchBar, {
@@ -14,15 +13,17 @@ import SearchBar, {
     type TaskViewMode
 } from "../features/tasks/components/SearchBar";
 import type { TaskMutation } from "../features/tasks/types";
-import type { AllocationRecommendation } from "../features/allocation/types";
+import type { AllocationRecommendation, CandidateRecommendation } from "../features/allocation/types";
+type CandidateSelection = AllocationRecommendation & { candidate: CandidateRecommendation; taskId: string };
 const TasksPage: React.FC = () => {
     const user = useUserStore((state) => state.user);
     const { tasks, loading, error, loadData, createTask, updateTask, updateTaskStatus } =
         useTasks(user?.role === "admin");
     const [creating, setCreating] = useState(false);
-    const [selectedTask, setSelectedTask] = useState<(AllocationRecommendation & { taskId: string }) | null>(null);
+    const [selectedTask, setSelectedTask] = useState<CandidateSelection | null>(null);
     const [showBestCandidate, setShowBestCandidate] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
+    const [showCreateForm, setShowCreateForm] = useState(false);
 
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
@@ -34,6 +35,7 @@ const TasksPage: React.FC = () => {
         setCreating(true);
         try {
             const createdTask = await createTask(payload);
+            setShowCreateForm(false);
             await loadData();
 
             try {
@@ -42,7 +44,7 @@ const TasksPage: React.FC = () => {
                     toast.error("Task created, but no eligible employee was found.");
                     return;
                 }
-                setSelectedTask({ ...allocationResult, taskId: createdTask._id });
+                setSelectedTask({ ...allocationResult, candidate: allocationResult.candidate, taskId: createdTask._id });
                 setShowBestCandidate(true);
             } catch (allocationError) {
                 console.error("Task was created but recommendation failed", allocationError);
@@ -64,7 +66,11 @@ const TasksPage: React.FC = () => {
     const handleRecommend = async (taskId: string) => {
         try {
             const data = await getBestCandidate(taskId);
-            setSelectedTask({ ...data, taskId });
+            if (!data.candidate) {
+                toast.error("No eligible employee was found for this task.");
+                return;
+            }
+            setSelectedTask({ ...data, candidate: data.candidate, taskId });
             setShowBestCandidate(true);
         } catch (error) {
             console.error("Failed to fetch recommendation", error);
@@ -117,81 +123,87 @@ const TasksPage: React.FC = () => {
     }, [tasks, search, statusFilter, priorityFilter, sortBy]);
 
     return (
-        <div className="min-h-screen bg-transparent text-gray-900 dark:text-white font-sans p-4 sm:p-6 pb-20">
-            <header className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between py-6 border-b border-indigo-200 dark:border-indigo-900/50 gap-4 mb-8">
-                <div className="flex items-center gap-4">
-                    <Link to="/dashboard" className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-xl transition-colors text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white">
-                        <ArrowLeft />
-                    </Link>
-                    <div>
-                        <h1 className="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-cyan-400 dark:to-purple-500">
-                            Central Task Hub
-                        </h1>
-                        <p className="text-gray-600 dark:text-gray-400 mt-1 flex items-center gap-2 text-sm"><Database size={14} className="text-purple-600 dark:text-purple-400" /> Synchronization Active</p>
-                    </div>
-                </div>
-                <div className="flex items-center gap-3">
+        <div className="space-y-6">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white sm:text-3xl">Tasks</h1>
+                <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+                    Search, organize, and follow up on work across your team.
+                </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
                     <button
                         onClick={() => setShowHistory(true)}
-                        className="px-4 py-2 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 rounded-xl font-bold flex items-center gap-2 transition-colors border border-indigo-500/20"
+                    className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
                     >
-                        <History size={18} /> History
+                    <History size={16} /> History
                     </button>
                     {user?.role === 'admin' && (
-                        <div className="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-4 py-2 border border-emerald-200 dark:border-emerald-500/20 rounded-xl font-bold flex items-center gap-2 shadow-[0_0_15px_rgba(16,185,129,0.05)] dark:shadow-[0_0_15px_rgba(16,185,129,0.15)]">
-                            ● Admin Active
-                        </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowCreateForm(true)}
+                        className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
+                    >
+                        <Plus size={16} /> Create task
+                    </button>
                     )}
                 </div>
             </header>
 
-            <main className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8">
-                <div>
-                    <h2 className="text-xl font-bold mb-2 flex items-center gap-2 text-gray-900 dark:text-white">
-                        <LayoutDashboard className="text-purple-600 dark:text-purple-400" />
-                    </h2>
-                    <p className="text-gray-400 text-sm mb-4">View and monitor all intelligent assignments globally.</p>
-                    <div className="mb-4">
-                        <SearchBar
-                            search={search}
-                            onSearchChange={setSearch}
-                            statusFilter={statusFilter}
-                            onStatusChange={setStatusFilter}
-                            priorityFilter={priorityFilter}
-                            onPriorityChange={setPriorityFilter}
-                            sortBy={sortBy}
-                            onSortChange={setSortBy}
-                            viewMode={viewMode}
-                            onViewModeChange={setViewMode}
-                            onReset={() => {
-                                setSearch("");
-                                setStatusFilter("all");
-                                setPriorityFilter("all");
-                                setSortBy("newest");
-                                setViewMode("list");
-                            }}
-                        />
-                    </div>
-                    <TaskList
-                        tasks={filteredTasks}
-                        loading={loading}
-                        error={error}
-                        viewMode={viewMode}
-                        onRecommend={handleRecommend}
-                        onStatusChange={updateTaskStatus}
-                        onUpdateTask={updateTask}
-                        onRefresh={loadData}
-                    />
-                </div>
+        <section className="space-y-4">
+            <SearchBar
+                search={search}
+                onSearchChange={setSearch}
+                statusFilter={statusFilter}
+                onStatusChange={setStatusFilter}
+                priorityFilter={priorityFilter}
+                onPriorityChange={setPriorityFilter}
+                sortBy={sortBy}
+                onSortChange={setSortBy}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                onReset={() => {
+                    setSearch("");
+                    setStatusFilter("all");
+                    setPriorityFilter("all");
+                    setSortBy("newest");
+                    setViewMode("list");
+                }}
+            />
+            <TaskList
+                tasks={filteredTasks}
+                loading={loading}
+                error={error}
+                viewMode={viewMode}
+                onRecommend={handleRecommend}
+                onStatusChange={updateTaskStatus}
+                onUpdateTask={updateTask}
+                onRefresh={loadData}
+            />
+        </section>
 
-                {user?.role === 'admin' && (
-                    <div className="order-first lg:order-last">
-                        <div className="sticky top-6">
-                            <TaskForm onSubmit={handleCreate} creating={creating} />
+        {showCreateForm && user?.role === "admin" && (
+            <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm" onClick={() => setShowCreateForm(false)}>
+                <section
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="create-task-title"
+                    className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xl dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+                    onClick={(event) => event.stopPropagation()}
+                >
+                    <div className="mb-5 flex items-start justify-between gap-4">
+                        <div>
+                            <h2 id="create-task-title" className="text-lg font-semibold">Create a task</h2>
+                            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Add details and identify the skills required.</p>
                         </div>
+                        <button type="button" onClick={() => setShowCreateForm(false)} aria-label="Close create task" className="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                            <X size={18} />
+                        </button>
                     </div>
-                )}
-            </main>
+                    <TaskForm onSubmit={handleCreate} creating={creating} />
+                </section>
+            </div>
+        )}
 
             {showBestCandidate && selectedTask && (
                 <BestCandidateModal

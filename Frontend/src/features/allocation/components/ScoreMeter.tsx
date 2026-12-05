@@ -9,10 +9,10 @@ const ScoreMeter: React.FC<Props> = ({ score }) => {
     const normalizedScore = Math.min(100, Math.max(0, Math.round(score)));
 
     const getLevel = (s: number) => {
-        if (s >= 80) return { label: "Excellent", color: "from-emerald-400 to-green-500", text: "text-emerald-400" };
-        if (s >= 60) return { label: "Strong", color: "from-blue-400 to-indigo-500", text: "text-blue-400" };
-        if (s >= 40) return { label: "Average", color: "from-amber-400 to-orange-500", text: "text-amber-400" };
-        return { label: "Low", color: "from-red-400 to-rose-500", text: "text-rose-400" };
+        if (s >= 80) return { label: "Excellent", text: "text-green-700 dark:text-green-300" };
+        if (s >= 60) return { label: "Strong", text: "text-blue-700 dark:text-blue-300" };
+        if (s >= 40) return { label: "Average", text: "text-amber-700 dark:text-amber-300" };
+        return { label: "Low", text: "text-red-700 dark:text-red-300" };
     };
 
     const level = getLevel(normalizedScore);
@@ -20,37 +20,36 @@ const ScoreMeter: React.FC<Props> = ({ score }) => {
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold text-gray-500 tracking-wider flex items-center gap-1.5">
-                    <Gauge size={14} className="text-gray-400" /> Match Score
+                <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+                    <Gauge size={14} className="text-neutral-400" /> Match score
                 </span>
-                <span className={`text-lg font-black tracking-tighter ${level.text}`}>
+                <span className={`text-lg font-semibold tracking-tight ${level.text}`}>
                     {normalizedScore}%
                 </span>
             </div>
 
             <div className="relative group">
                 {/* Background Track */}
-                <div className="w-full bg-white/5 rounded-full h-2 overflow-hidden border border-white/5 shadow-inner">
-                    {/* Animated Fill */}
+                <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
                     <div
-                        className={`bg-gradient-to-r ${level.color} h-2 rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(34,197,94,0.2)]`}
+                        className="h-full rounded-full bg-blue-600 transition-all duration-500"
                         style={{ width: `${normalizedScore}%` }}
                     ></div>
                 </div>
                 {/* Tooltip hint on hover (simple) */}
                 <div className="absolute top-0 right-0 -translate-y-full opacity-0 group-hover:opacity-100 transition-opacity pb-1">
-                    <span className="text-[10px] bg-white/10 px-2 py-1 rounded-md text-white border border-white/10">
+                    <span className="rounded-md border border-neutral-200 bg-white px-2 py-1 text-[10px] text-neutral-700 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                         {level.label} Match
                     </span>
                 </div>
             </div>
 
             <div className="flex items-center justify-between">
-                <span className={`text-[10px] font-bold uppercase tracking-widest ${level.text}`}>
+                <span className={`text-[10px] font-semibold uppercase tracking-wide ${level.text}`}>
                     {level.label}
                 </span>
-                <span className="text-[10px] font-bold text-gray-600 uppercase">
-                    Synergy Analysis
+                <span className="text-[10px] font-medium uppercase text-neutral-400">
+                    Skill & workload fit
                 </span>
             </div>
         </div>

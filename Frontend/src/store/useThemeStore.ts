@@ -10,11 +10,23 @@ interface ThemeStore {
 
 
 const applyTheme = (theme: Theme) => {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-  localStorage.setItem('theme', theme);
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }
+  try {
+    localStorage.setItem('theme', theme);
+  } catch {
+    // Theme changes still apply for the current session when storage is unavailable.
+  }
 };
 
-const savedTheme: Theme = (localStorage.getItem('theme') as Theme) || 'dark';
+const savedTheme: Theme = (() => {
+  try {
+    return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+})();
 applyTheme(savedTheme);
 
 export const useThemeStore = create<ThemeStore>((set) => ({

@@ -57,35 +57,36 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                     />
                     <motion.div
                         initial={{ scale: 0.95, opacity: 0, y: 20 }}
                         animate={{ scale: 1, opacity: 1, y: 0 }}
                         exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                        className="relative w-full max-w-xl max-h-[90vh] bg-gray-950 border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+                        className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900"
                     >
-                        <div className="p-6 border-b border-white/5 bg-gradient-to-br from-blue-500/10 via-transparent to-purple-500/10 flex items-center justify-between gap-4">
+                        <div className="flex items-center justify-between gap-4 border-b border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-900">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20">
-                                    <Edit size={18} />
+                                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+                                    <Edit size={16} />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-bold text-white">Edit Task</h2>
-                                    <p className="text-xs text-cyan-400 font-medium">
+                                    <h2 className="text-base font-semibold text-neutral-900 dark:text-white">Edit task</h2>
+                                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
                                         Update task details, skills, priority, or status
                                     </p>
                                 </div>
                             </div>
                             <button
                                 onClick={onClose}
-                                className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-full transition-colors"
+                                aria-label="Close edit task"
+                                className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
-                        <div className="p-6 overflow-y-auto custom-scrollbar">
+                        <div className="overflow-y-auto p-5 sm:p-6">
                             <TaskForm
                                 key={`${taskId}-${task.title}-${task.status}-${task.priority}-${task.deadline}`}
                                 mode="edit"

@@ -33,13 +33,13 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
     const getPriorityColor = (priority?: string) => {
         switch (priority?.toLowerCase()) {
             case "high":
-                return "text-red-400 bg-red-400/10 border-red-400/20";
+                return "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300";
             case "medium":
-                return "text-amber-400 bg-amber-400/10 border-amber-400/20";
+                return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300";
             case "low":
-                return "text-emerald-400 bg-emerald-400/10 border-emerald-400/20";
+                return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300";
             default:
-                return "text-gray-400 bg-gray-400/10 border-gray-400/20";
+                return "border-neutral-200 bg-neutral-100 text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
         }
     };
 
@@ -52,23 +52,23 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={onClose}
-                        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                     />
                     <motion.div
                         initial={{ scale: 0.9, opacity: 0, y: 20 }}
                         animate={{ scale: 1, opacity: 1, y: 0 }}
                         exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                        className="relative w-full max-w-3xl bg-gray-950 border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+                        className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900"
                     >
-                        <div className="relative p-6 border-b border-white/5 bg-gradient-to-br from-indigo-500/10 via-transparent to-purple-500/10">
+                        <div className="border-b border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
                             <div className="flex justify-between items-center">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-indigo-500/20">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                                         <History size={24} />
                                     </div>
                                     <div>
-                                        <h2 className="text-xl font-bold text-white">Task History</h2>
-                                        <p className="text-xs text-indigo-400 font-medium">
+                                        <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">Task history</h2>
+                                        <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
                                             {user?.role === "admin"
                                                 ? "View completed and deleted tasks"
                                                 : "View your completed tasks"}
@@ -77,55 +77,56 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                                 </div>
                                 <button
                                     onClick={onClose}
-                                    className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-full transition-colors"
+                                    aria-label="Close task history"
+                                    className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
                                 >
                                     <X size={20} />
                                 </button>
                             </div>
                         </div>
 
-                        <div className="p-6 space-y-4 overflow-y-auto max-h-[70vh] custom-scrollbar bg-black/50">
+                        <div className="space-y-4 overflow-y-auto p-5 sm:p-6">
                             {historyTasks.length === 0 ? (
-                                <div className="text-center py-10 text-gray-500 italic">
+                                <div className="py-10 text-center text-sm text-neutral-500">
                                     No task history available.
                                 </div>
                             ) : (
                                 historyTasks.map((task) => (
                                     <div
                                         key={task._id}
-                                        className={`p-5 border ${
+                                        className={`flex flex-col items-start justify-between gap-4 rounded-xl border p-4 md:flex-row md:items-center ${
                                             task.isDeleted
-                                                ? "border-red-500/20 bg-red-500/5"
-                                                : "border-white/10 bg-white/5"
-                                        } rounded-2xl flex flex-col md:flex-row gap-4 justify-between items-start md:items-center`}
+                                                ? "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950/30"
+                                                : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
+                                        }`}
                                     >
                                         <div className="flex-1">
                                             <div className="flex items-center gap-3 mb-2">
                                                 <h3
                                                     className={`font-bold text-lg ${
-                                                        task.isDeleted ? "text-red-300" : "text-white"
+                                                        task.isDeleted ? "text-red-700 dark:text-red-300" : "text-neutral-900 dark:text-white"
                                                     }`}
                                                 >
                                                     {task.title}
                                                 </h3>
                                                 <span
-                                                    className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${getPriorityColor(
+                                                    className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getPriorityColor(
                                                         task.priority
                                                     )}`}
                                                 >
                                                     {task.priority?.toUpperCase()}
                                                 </span>
                                                 {task.isDeleted ? (
-                                                    <span className="flex items-center gap-1 text-xs font-bold text-red-400 bg-red-400/10 px-2 py-0.5 rounded border border-red-400/20 uppercase">
+                                                    <span className="flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium uppercase text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                                                         <Trash2 size={12} /> Deleted
                                                     </span>
                                                 ) : (
-                                                    <span className="flex items-center gap-1 text-xs font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded border border-emerald-400/20 uppercase">
+                                                    <span className="flex items-center gap-1 rounded border border-green-200 bg-green-50 px-2 py-0.5 text-xs font-medium uppercase text-green-700 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">
                                                         <CheckCircle2 size={12} /> Completed
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-gray-400 text-sm mb-3">
+                                            <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-400">
                                                 {(task.description || "").substring(0, 100)}
                                                 {(task.description?.length ?? 0) > 100 ? "..." : ""}
                                             </p>
@@ -133,7 +134,7 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                                                 {task.requiredSkills?.map((skill: string, idx: number) => (
                                                     <span
                                                         key={idx}
-                                                        className="flex items-center gap-1 text-xs text-indigo-300 bg-indigo-900/30 px-2 py-1 rounded-md"
+                                                        className="flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-1 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
                                                     >
                                                         <Tag size={12} /> {skill}
                                                     </span>
@@ -141,17 +142,17 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                                             </div>
                                         </div>
 
-                                        <div className="flex flex-col items-start md:items-end gap-2 text-sm text-gray-400 min-w-[150px]">
+                                        <div className="flex min-w-[150px] flex-col items-start gap-2 text-sm text-neutral-500 md:items-end">
                                             <span className="flex items-center gap-1">
-                                                <Clock size={14} className="text-purple-400" /> Due:{" "}
+                                                <Clock size={14} className="text-neutral-400" /> Due:{" "}
                                                 {task.deadline ? new Date(task.deadline).toLocaleDateString() : "No deadline"}
                                             </span>
                                             {task.assignedTo && (
-                                                <div className="mt-1 flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5">
-                                                    <div className="w-5 h-5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white text-[10px] font-bold">
+                                                <div className="mt-1 flex items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 dark:border-neutral-700 dark:bg-neutral-900">
+                                                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-neutral-200 text-[10px] font-semibold text-neutral-700 dark:bg-neutral-700 dark:text-neutral-100">
                                                         {task.assignedTo.name?.charAt(0)}
                                                     </div>
-                                                    <span className="text-gray-300 font-medium text-xs truncate max-w-[100px]">
+                                                    <span className="max-w-[100px] truncate text-xs font-medium text-neutral-700 dark:text-neutral-300">
                                                         {task.assignedTo.name}
                                                     </span>
                                                 </div>
@@ -162,10 +163,10 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                             )}
                         </div>
 
-                        <div className="p-6 bg-white/5 flex gap-3 border-t border-white/5">
+                        <div className="flex gap-3 border-t border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
                             <button
                                 onClick={onClose}
-                                className="w-full py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold transition-all text-sm"
+                                className="w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
                             >
                                 Close History
                             </button>

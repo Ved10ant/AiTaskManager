@@ -94,23 +94,23 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
     const requiredSkills = task.requiredSkills || [];
 
     const statusStyles: Record<string, string> = {
-        PENDING: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-        TODO: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-        "TO DO": "bg-amber-500/10 text-amber-400 border-amber-500/20",
-        "IN-PROGRESS": "bg-blue-500/10 text-blue-400 border-blue-500/20",
-        IN_PROGRESS: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-        "IN PROGRESS": "bg-blue-500/10 text-blue-400 border-blue-500/20",
-        COMPLETED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-        DONE: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-        BLOCKED: "bg-red-500/10 text-red-400 border-red-500/20",
+        PENDING: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
+        TODO: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
+        "TO DO": "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
+        "IN-PROGRESS": "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900",
+        IN_PROGRESS: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900",
+        "IN PROGRESS": "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900",
+        COMPLETED: "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900",
+        DONE: "bg-green-50 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-300 dark:border-green-900",
+        BLOCKED: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900",
     };
 
     const priorityStyles: Record<string, string> = {
-        LOW: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-        MEDIUM: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-        HIGH: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-        URGENT: "bg-red-500/10 text-red-400 border-red-500/20",
-        CRITICAL: "bg-red-500/10 text-red-400 border-red-500/20",
+        LOW: "bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700",
+        MEDIUM: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900",
+        HIGH: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900",
+        URGENT: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900",
+        CRITICAL: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900",
     };
 
     const handleClose = () => {
@@ -165,7 +165,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         onClick={handleClose}
-                        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                     />
 
                     {/* Modal */}
@@ -173,21 +173,21 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                         initial={{ scale: 0.95, opacity: 0, y: 20 }}
                         animate={{ scale: 1, opacity: 1, y: 0 }}
                         exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                        className="relative w-full max-w-2xl max-h-[90vh] bg-gray-950 border border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col"
+                        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900"
                     >
 
                         {/* Header */}
-                        <div className="p-6 border-b border-white/5 bg-gradient-to-br from-cyan-500/10 via-transparent to-purple-500/10">
+                        <div className="border-b border-neutral-200 bg-neutral-50 px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900 sm:px-6">
 
                             <div className="flex items-start justify-between gap-4">
 
                                 <div className="min-w-0">
 
-                                    <p className="text-[10px] uppercase tracking-[0.2em] text-cyan-400 font-bold mb-2">
+                                    <p className="mb-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
                                         Task Details
                                     </p>
 
-                                    <h2 className="text-xl sm:text-2xl font-bold text-white break-words">
+                                    <h2 className="break-words text-xl font-semibold text-neutral-900 dark:text-white sm:text-2xl">
                                         {task.title || task.name || "Untitled Task"}
                                     </h2>
 
@@ -195,7 +195,8 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
                                 <button
                                     onClick={handleClose}
-                                    className="p-2 text-gray-400 hover:text-white hover:bg-white/5 rounded-full transition-colors shrink-0"
+                                    aria-label="Close task details"
+                                    className="shrink-0 rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
                                 >
                                     <X size={20} />
                                 </button>
@@ -206,23 +207,23 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             <div className="flex flex-wrap gap-2 mt-4">
 
                                 <span
-                                    className={`px-3 py-1 rounded-full text-xs font-bold border ${statusStyles[status] ||
-                                        "bg-white/5 text-gray-300 border-white/10"
+                                    className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyles[status] ||
+                                        "bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700"
                                         }`}
                                 >
                                     {status.replace(/_/g, " ")}
                                 </span>
 
                                 <span
-                                    className={`px-3 py-1 rounded-full text-xs font-bold border ${priorityStyles[priority] ||
-                                        "bg-white/5 text-gray-300 border-white/10"
+                                    className={`rounded-full border px-2.5 py-1 text-xs font-medium ${priorityStyles[priority] ||
+                                        "bg-neutral-100 text-neutral-700 border-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-700"
                                         }`}
                                 >
                                     {priority} PRIORITY
                                 </span>
 
                                 {isOverdue && (
-                                    <span className="px-3 py-1 rounded-full text-xs font-bold border border-red-500/20 bg-red-500/10 text-red-400">
+                                    <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                                         OVERDUE
                                     </span>
                                 )}
@@ -232,18 +233,18 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                         </div>
 
                         {/* Body */}
-                        <div className="p-6 space-y-6 overflow-y-auto custom-scrollbar">
+                        <div className="space-y-6 overflow-y-auto p-5 sm:p-6">
 
                             {/* Description */}
                             <section className="space-y-3">
 
-                                <h3 className="text-xs uppercase tracking-wider font-bold text-gray-400">
+                                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                                     Description
                                 </h3>
 
-                                <div className="bg-white/[0.03] border border-white/5 rounded-2xl p-4">
+                                <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950">
 
-                                    <p className="text-sm text-gray-300 leading-7 whitespace-pre-wrap break-words">
+                                    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-neutral-700 dark:text-neutral-300">
                                         {task.description ||
                                             "No description provided for this task."}
                                     </p>
@@ -255,7 +256,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Skills */}
                             <section className="space-y-3">
 
-                                <h3 className="text-xs uppercase tracking-wider font-bold text-gray-400 flex items-center gap-2">
+                                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                                     <Award size={14} />
                                     Required Skills
                                 </h3>
@@ -267,14 +268,14 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                             (skill: string, index: number) => (
                                                 <span
                                                     key={`${skill}-${index}`}
-                                                    className="px-3 py-1.5 bg-cyan-500/10 text-cyan-300 text-xs font-medium rounded-xl border border-cyan-500/20"
+                                                    className="rounded-lg border border-neutral-200 bg-neutral-100 px-2.5 py-1.5 text-xs font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
                                                 >
                                                     {skill}
                                                 </span>
                                             )
                                         )
                                     ) : (
-                                        <span className="text-xs text-gray-500 italic">
+                                        <span className="text-xs italic text-neutral-500">
                                             No required skills specified.
                                         </span>
                                     )}
@@ -286,16 +287,16 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Deadline */}
                             <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                                <div className="bg-white/[0.03] border border-white/5 rounded-2xl p-4">
+                                <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
 
-                                    <div className="flex items-center gap-2 text-gray-500 mb-3">
+                                    <div className="mb-3 flex items-center gap-2 text-neutral-500">
                                         <Calendar size={16} />
                                         <span className="text-[10px] uppercase font-bold tracking-wider">
                                             Deadline
                                         </span>
                                     </div>
 
-                                    <p className="text-sm font-bold text-white">
+                                    <p className="text-sm font-semibold text-neutral-900 dark:text-white">
 
                                         {validDeadline
                                             ? deadlineDate.toLocaleDateString(
@@ -311,7 +312,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                     </p>
 
                                     {validDeadline && (
-                                        <p className="text-xs text-gray-500 mt-1">
+                                        <p className="mt-1 text-xs text-neutral-500">
 
                                             {deadlineDate.toLocaleTimeString(
                                                 "en-US",
@@ -329,11 +330,11 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                 <div
                                     className={`border rounded-2xl p-4 ${isOverdue
                                         ? "bg-red-500/5 border-red-500/20"
-                                        : "bg-white/[0.03] border-white/5"
+                                        : "bg-neutral-50 border-neutral-200 dark:bg-neutral-950 dark:border-neutral-800"
                                         }`}
                                 >
 
-                                    <div className="flex items-center gap-2 text-gray-500 mb-3">
+                                    <div className="mb-3 flex items-center gap-2 text-neutral-500">
                                         <Clock size={16} />
                                         <span className="text-[10px] uppercase font-bold tracking-wider">
                                             Deadline Countdown
@@ -343,7 +344,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                     <p
                                         className={`text-sm font-bold ${isOverdue
                                             ? "text-red-400"
-                                            : "text-white"
+                                            : "text-neutral-900 dark:text-white"
                                             }`}
                                     >
 
@@ -364,14 +365,14 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {/* Assignee */}
                             <section className="space-y-3">
 
-                                <h3 className="text-xs uppercase tracking-wider font-bold text-gray-400 flex items-center gap-2">
+                                <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                                     <Users size={14} />
                                     Assigned Member
                                 </h3>
 
-                                <div className="bg-white/[0.03] border border-white/5 rounded-2xl p-4 flex items-center gap-3">
+                                <div className="flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950">
 
-                                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-lg shrink-0">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-lg font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                                         {assignedName !== "Unassigned"
                                             ? assignedName.charAt(0).toUpperCase()
                                             : <User size={18} />}
@@ -379,12 +380,12 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
                                     <div className="min-w-0 flex-1">
 
-                                        <p className="text-sm font-bold text-white">
+                                        <p className="text-sm font-semibold text-neutral-900 dark:text-white">
                                             {assignedName}
                                         </p>
 
                                         {assignedEmail && (
-                                            <p className="text-xs text-gray-500 truncate">
+                                            <p className="truncate text-xs text-neutral-500">
                                                 {assignedEmail}
                                             </p>
                                         )}
@@ -399,7 +400,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {allowStatusChange && (
                                 <section className="space-y-3">
 
-                                    <h3 className="text-xs uppercase tracking-wider font-bold text-gray-400">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                                         Update Task Status
                                     </h3>
 
@@ -415,7 +416,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                                     onClick={() =>
                                                         handleStatusChange("in-progress")
                                                     }
-                                                    className="flex items-center gap-2 px-4 py-2 bg-blue-500/10 border border-blue-500/20 text-blue-400 hover:bg-blue-500/20 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                                                    className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700 hover:bg-blue-100 disabled:opacity-50 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950/70"
                                                 >
                                                     <Clock size={14} />
                                                     Start Task
@@ -429,7 +430,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                                     onClick={() =>
                                                         handleStatusChange("completed")
                                                     }
-                                                    className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 rounded-xl text-xs font-bold transition-all disabled:opacity-50"
+                                                    className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs font-medium text-green-700 hover:bg-green-100 disabled:opacity-50 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300 dark:hover:bg-green-950/70"
                                                 >
                                                     <CheckCircle2 size={14} />
                                                     Complete Task
@@ -438,7 +439,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
                                         {(status === "COMPLETED" ||
                                             status === "DONE") && (
-                                                <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold">
+                                                <div className="flex items-center gap-2 text-xs font-medium text-green-700 dark:text-green-300">
                                                     <CheckCircle2 size={16} />
                                                     Task completed
                                                 </div>
@@ -453,7 +454,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                             {isAdmin && (
                                 <section className="space-y-3 pt-2">
 
-                                    <h3 className="text-xs uppercase tracking-wider font-bold text-gray-400">
+                                    <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
                                         Admin Actions
                                     </h3>
 
@@ -461,7 +462,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
                                         <button
                                             onClick={() => onEdit?.(task)}
-                                            className="flex items-center justify-center gap-2 px-4 py-3 bg-blue-500/10 border border-blue-500/20 text-blue-400 hover:bg-blue-500/20 rounded-xl text-xs font-bold transition-all"
+                                            className="flex items-center justify-center gap-2 rounded-lg border border-neutral-200 px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
                                         >
                                             <Edit size={15} />
                                             Edit Task
@@ -471,7 +472,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                             onClick={() =>
                                                 onReassign?.(task)
                                             }
-                                            className="flex items-center justify-center gap-2 px-4 py-3 bg-purple-500/10 border border-purple-500/20 text-purple-400 hover:bg-purple-500/20 rounded-xl text-xs font-bold transition-all"
+                                            className="flex items-center justify-center gap-2 rounded-lg border border-neutral-200 px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
                                         >
                                             <Users size={15} />
                                             Reassign
@@ -483,7 +484,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                                     true
                                                 )
                                             }
-                                            className="flex items-center justify-center gap-2 px-4 py-3 bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 rounded-xl text-xs font-bold transition-all"
+                                            className="flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2.5 text-sm font-medium text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"
                                         >
                                             <Trash2 size={15} />
                                             Delete
@@ -496,7 +497,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
 
                             {/* Delete confirmation */}
                             {showDeleteConfirmation && isAdmin && (
-                                <div className="p-4 rounded-2xl border border-red-500/20 bg-red-500/5 space-y-3">
+                                <div className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30">
 
                                     <div className="flex items-start gap-3">
 
@@ -527,7 +528,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                                                     false
                                                 )
                                             }
-                                            className="flex-1 py-2 bg-white/5 hover:bg-white/10 text-gray-300 rounded-xl text-xs font-bold transition-all"
+                                            className="flex-1 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
                                         >
                                             Cancel
                                         </button>
@@ -550,11 +551,11 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                         </div>
 
                         {/* Footer */}
-                        <div className="p-5 bg-white/[0.03] border-t border-white/5">
+                        <div className="border-t border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
 
                             <button
                                 onClick={handleClose}
-                                className="w-full py-3 bg-white/5 hover:bg-white/10 border border-white/5 text-white rounded-xl font-bold text-sm transition-all"
+                                className="w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
                             >
                                 Close
                             </button>
