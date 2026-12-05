@@ -1,89 +1,196 @@
 import { analyzeTaskWithAI } from "./aiService.js";
 import User from "../models/User.js";
+import Task from "../models/Task.js";
+import {
+  calculateSkillMatch,
+  normalizeSkills,
+} from "../utils/skillNormalizer.js";
 
-const calculateSkillMatch = (required, userSkills) => {
-  // Defensive check for required skills (ensure it's an array)
-  const reqSkills = Array.isArray(required) ? required : [];
-  if (!reqSkills.length) return 0;
-  
-  const normalizedUserSkills = (userSkills || []).map(s => String(s).toLowerCase());
-  
-  const match = reqSkills.filter((skill) =>
-    normalizedUserSkills.some(us => us.includes(String(skill).toLowerCase()))
-  );
+const MAX_WORKLOAD_HOURS = 40;
+const ACTIVE_TASK_STATUSES = ["pending", "in-progress"];
+const DIFFICULTY_HOURS = {
+  Easy: 2,
+  Medium: 4,
+  Hard: 8,
+};
 
-  return match.length / reqSkills.length;
+const getDifficulty = (difficulty) => {
+  const normalized = String(difficulty || "").toLowerCase();
+  if (normalized === "easy") return "Easy";
+  if (normalized === "hard") return "Hard";
+  return "Medium";
+};
+
+const getWorkloadHoursByUser = async (activeTasks) => {
+  const workloadHoursByUser = new Map();
+
+  for (const activeTask of activeTasks) {
+    let difficulty = getDifficulty(activeTask.difficulty);
+    let hours = Number(activeTask.estimatedHours);
+
+    if ((!Number.isFinite(hours) || hours <= 0) && process.env.GEMINI_API_KEY) {
+      try {
+        const analysis = await analyzeTaskWithAI(
+          activeTask.title,
+          activeTask.description
+        );
+        difficulty = getDifficulty(analysis?.difficulty || difficulty);
+        const analyzedHours = Number(analysis?.estimatedHours);
+        hours =
+          Number.isFinite(analyzedHours) && analyzedHours > 0
+            ? analyzedHours
+            : DIFFICULTY_HOURS[difficulty];
+
+        await Task.updateOne(
+          { _id: activeTask._id },
+          { $set: { difficulty, estimatedHours: hours } }
+        );
+      } catch (error) {
+        console.error(
+          `Could not estimate active task ${activeTask._id}:`,
+          error.message
+        );
+      }
+    }
+
+    if (!Number.isFinite(hours) || hours <= 0) {
+      hours = DIFFICULTY_HOURS[difficulty];
+    }
+
+    const userId = String(activeTask.assignedTo);
+    workloadHoursByUser.set(
+      userId,
+      (workloadHoursByUser.get(userId) || 0) + hours
+    );
+  }
+
+  return workloadHoursByUser;
 };
 
 export const findBestCandidate = async (task) => {
   try {
-    // 1. AI analysis to extract skills and metadata
     console.log(`Starting AI analysis for task: ${task.title}`);
+
     let aiData;
     try {
-        aiData = await analyzeTaskWithAI(
-            task.title,
-            task.description
-        );
+      aiData = await analyzeTaskWithAI(task.title, task.description);
     } catch (aiError) {
-        console.error("Gemini AI Analysis Error:", aiError.message);
-        // Fallback to manual skills if provided
-        aiData = {
-            requiredSkills: task.requiredSkills || [],
-            difficulty: "Medium",
-            estimatedHours: 4
-        };
+      console.error("Gemini AI Analysis Error:", aiError.message);
+      aiData = {};
     }
 
-    const requiredSkills = aiData?.requiredSkills || [];
+    const manualSkills = normalizeSkills(task.requiredSkills);
+    const requiredSkills = normalizeSkills(aiData?.requiredSkills);
+    const skillsForMatching = manualSkills.length > 0 ? manualSkills : requiredSkills;
+    const difficulty = getDifficulty(aiData?.difficulty || task.difficulty);
+    const aiEstimatedHours = Number(aiData?.estimatedHours);
+    const estimatedHours =
+      Number.isFinite(aiEstimatedHours) && aiEstimatedHours > 0
+        ? aiEstimatedHours
+        : DIFFICULTY_HOURS[difficulty];
 
-    // 2. Get all eligible employees
-    console.log("Searching for employees with role: employee...");
-    const users = await User.find({ role: "employee" });
-    console.log(`Found ${users.length} potential candidates.`);
+    const aiInsights = {
+      requiredSkills: skillsForMatching,
+      difficulty,
+      estimatedHours,
+    };
+
+    const taskChanged =
+      JSON.stringify(normalizeSkills(task.requiredSkills)) !==
+        JSON.stringify(skillsForMatching) ||
+      task.difficulty !== difficulty ||
+      Number(task.estimatedHours) !== estimatedHours;
+
+    if (taskChanged) {
+      task.requiredSkills = skillsForMatching;
+      task.difficulty = difficulty;
+      task.estimatedHours = estimatedHours;
+      await task.save();
+    }
+
+    if (skillsForMatching.length === 0) {
+      return { candidate: null, score: 0, aiInsights };
+    }
+
+    const users = await User.find({
+      role: "employee",
+      availabilityStatus: "available",
+    });
 
     if (users.length === 0) {
-        return { candidate: null, score: 0, aiInsights: aiData };
+      return { candidate: null, score: 0, aiInsights };
     }
 
-    // 3. Score users based on multiple factors:
-    // - 60% Skill Match
-    // - 20% Performance Score
-    // - 20% Workload Factor (favouring those with less tasks)
+    const eligibleUsers = users.filter((user) => {
+      if (user.availabilityStatus !== "available") return false;
+
+      const { matchPercentage } = calculateSkillMatch(
+        skillsForMatching,
+        user.skills
+      );
+      return matchPercentage > 0;
+    });
+
+    if (eligibleUsers.length === 0) {
+      return { candidate: null, score: 0, aiInsights };
+    }
+
+    const userIds = eligibleUsers.map((user) => user._id);
+    const activeTasks = await Task.find({
+      assignedTo: { $in: userIds },
+      status: { $in: ACTIVE_TASK_STATUSES },
+      isDeleted: { $ne: true },
+      _id: { $ne: task._id },
+    })
+      .select("assignedTo estimatedHours difficulty title description")
+      .lean();
+
+    const workloadHoursByUser = await getWorkloadHoursByUser(activeTasks);
+
     let bestUser = null;
     let bestScore = -1;
 
-    for (let user of users) {
-      try {
-        const skillMatch = calculateSkillMatch(
-          requiredSkills,
-          user.skills
-        );
+    for (const user of eligibleUsers) {
+      const { matchPercentage } = calculateSkillMatch(
+        skillsForMatching,
+        user.skills
+      );
+      const skillMatch = matchPercentage / 100;
+      const rawPerformanceScore = Number(user.performanceScore);
+      const performanceScore = Math.min(
+        100,
+        Math.max(
+          0,
+          Number.isFinite(rawPerformanceScore) ? rawPerformanceScore : 50
+        )
+      );
+      const existingWorkloadHours =
+        workloadHoursByUser.get(String(user._id)) || 0;
+      const projectedWorkloadHours = existingWorkloadHours + estimatedHours;
+      const workloadFactor = Math.max(
+        0,
+        1 - projectedWorkloadHours / MAX_WORKLOAD_HOURS
+      );
+      const score =
+        skillMatch * 0.6 +
+        (performanceScore / 100) * 0.2 +
+        workloadFactor * 0.2;
 
-        // Normalize workload factor (0 to 1, where 1 is zero workload)
-        const currentWorkload = user.currentWorkload || 0;
-        const workloadFactor = Math.max(0, 1 - currentWorkload / 10);
+      console.log(
+        `- Candidate ${user.name}: SkillMatch=${skillMatch.toFixed(2)}, ` +
+          `ProjectedWorkload=${projectedWorkloadHours}h, Score=${score.toFixed(2)}`
+      );
 
-        const score =
-          skillMatch * 0.6 +
-          ((user.performanceScore || 50) / 100) * 0.2 +
-          workloadFactor * 0.2;
-
-          console.log(`- Candidate ${user.name}: SkillMatch=${skillMatch.toFixed(2)}, Score=${score.toFixed(2)}`);
-
-        if (score > bestScore) {
-          bestScore = score;
-          bestUser = user;
-        }
-      } catch (userScoreError) {
-        console.error(`Error scoring user ${user._id}:`, userScoreError.message);
+      if (score > bestScore) {
+        bestScore = score;
+        bestUser = user;
       }
     }
 
     return {
       candidate: bestUser,
       score: bestScore,
-      aiInsights: aiData,
+      aiInsights,
     };
   } catch (globalError) {
     console.error("Global error in findBestCandidate service:", globalError.message);

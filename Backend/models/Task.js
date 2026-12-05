@@ -41,6 +41,15 @@ const taskSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    difficulty: {
+      type: String,
+      enum: ['Easy', 'Medium', 'Hard'],
+      default: 'Medium',
+    },
+    estimatedHours: {
+      type: Number,
+      min: 0,
+    },
   },
   {
     timestamps: true,

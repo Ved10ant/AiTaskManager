@@ -72,12 +72,6 @@ export const allocateTask = async (req, res) => {
             return res.status(404).json({ message: "No eligible employees found for this task profile." });
         }
 
-        // Update task with AI-suggested skills if empty
-        if (!task.requiredSkills || task.requiredSkills.length === 0) {
-            task.requiredSkills = result.aiInsights?.requiredSkills || [];
-            await task.save();
-        }
-
         res.status(200).json({
             candidate: result.candidate,
             score: result.score,

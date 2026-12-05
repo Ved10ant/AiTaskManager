@@ -1,41 +1,22 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
 export const analyzeTaskWithAI = async (title, description) => {
-  try {
-    const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
-    });
+  if (!process.env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is missing");
 
-    const prompt = `
-    Analyze this task and return JSON only.
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY); // created at call time
+  const model = genAI.getGenerativeModel({
+    model: "gemini-3.5-flash",
+    generationConfig: { responseMimeType: "application/json" }, // forces valid JSON
+  });
 
-    Title: ${title}
-    Description: ${description}
+  const prompt = `Analyze this task and return JSON only:
+{"requiredSkills": ["short lowercase skill names"], "difficulty": "Easy|Medium|Hard", "estimatedHours": 0}
 
-    Return:
-    {
-      "requiredSkills": [],
-      "difficulty": "",
-      "estimatedHours": 0
-    }
-    `;
+Title: ${title}
+Description: ${description}`;
 
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    let text = response.text();
-
-    // Clean up markdown markers if Gemini adds them
-    if (text.includes('```json')) {
-      text = text.split('```json')[1].split('```')[0];
-    } else if (text.includes('```')) {
-      text = text.split('```')[1].split('```')[0];
-    }
-
-    return JSON.parse(text);
-  } catch (error) {
-    console.error("AI Error:", error);
-    throw error;
-  }
+  const result = await model.generateContent(prompt);
+  const parsed = JSON.parse(result.response.text());
+  parsed.requiredSkills = (parsed.requiredSkills || []).map(s => String(s).trim().toLowerCase());
+  return parsed;
 };
