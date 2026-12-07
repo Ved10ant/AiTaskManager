@@ -25,8 +25,18 @@ interface UserStore {
 const initialToken = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 const initialUserJson = typeof window !== "undefined" ? localStorage.getItem("user") : null;
 
+const parseStoredUser = (raw: string | null): User | null => {
+    if (!raw || raw === "undefined") return null;
+    try {
+        return JSON.parse(raw) as User;
+    } catch {
+        localStorage.removeItem("user");
+        return null;
+    }
+};
+
 export const useUserStore = create<UserStore>((set) => ({
-    user: initialUserJson ? JSON.parse(initialUserJson) : null,
+    user: parseStoredUser(initialUserJson),
     token: initialToken,
     setAuth: (user, token) => {
         localStorage.setItem('token', token);

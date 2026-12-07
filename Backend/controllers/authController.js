@@ -101,6 +101,10 @@ export const loginUser = async (req, res) => {
             return res.status(401).json({ message: "Invalid credentials" });
         }
 
+        if (!user.password && user.googleId) {
+            return res.status(401).json({ message: "This account uses Google Sign-In. Please continue with Google." });
+        }
+
         const isMatch = await user.matchPassword(password);
         if (!isMatch) {
             return res.status(401).json({ message: "Invalid credentials" });
@@ -215,6 +219,10 @@ export const changePassword = async (req, res) => {
 
         const user = await User.findById(req.user.id);
         if (!user) return res.status(404).json({ message: "User not found" });
+
+        if (!user.password && user.googleId) {
+            return res.status(400).json({ message: "This account uses Google Sign-In and does not have a local password" });
+        }
 
         const isCurrentValid = await user.matchPassword(currentPassword);
         if (!isCurrentValid) {

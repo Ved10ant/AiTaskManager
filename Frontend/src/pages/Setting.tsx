@@ -154,6 +154,9 @@ const Setting: React.FC = () => {
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [skills, setSkills] = useState<string>(
+    user?.skills?.join(", ") || ""
+  );
 
   const handleAvatarChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -167,14 +170,26 @@ const Setting: React.FC = () => {
   const handleSaveProfile = async () => {
     if (!name.trim()) { toast.error('Name cannot be empty'); return; }
     if (!email.trim()) { toast.error('Email cannot be empty'); return; }
+    const skillsArr = [
+      ...new Set(
+        skills
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      ),
+    ];
+
+
     setSavingProfile(true);
     try {
       const updatedUser = await updateProfile({
         name: name.trim(),
         email: email.trim(),
         bio,
+        skills: skillsArr,
       });
       setUser(updatedUser);
+      setSkills((updatedUser.skills ?? skillsArr).join(', '));
       toast.success('Profile updated successfully!');
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };
@@ -355,7 +370,9 @@ const Setting: React.FC = () => {
                   <Card title="Personal Information" subtitle="Update your name and email" icon={User} iconColor="text-blue-500">
                     <div className="space-y-4">
                       <div>
-                        <label htmlFor="settings-name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Full Name</label>
+                        <div className='flex items-center gap-1.5'>
+                          <User className="w-3.5 h-3.5" /><label htmlFor="settings-name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Full Name</label>
+                        </div>
                         <input
                           id="settings-name"
                           type="text"
@@ -389,6 +406,30 @@ const Setting: React.FC = () => {
                         />
                         <p className="text-xs text-gray-400 mt-1 text-right">{bio.length}/160</p>
                       </div>
+                      {user?.role === "employee" &&
+                        <div>
+                          <label
+                            htmlFor="settings-skills"
+                            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                          >
+                            Skills <span className="text-gray-400 font-normal">(optional)</span>
+                          </label>
+
+                          <textarea
+                            id="settings-skills"
+                            name="skills"
+                            value={skills}
+                            onChange={(e) => setSkills(e.target.value)}
+                            rows={3}
+                            placeholder="e.g. React, Node.js, MongoDB, TypeScript"
+                            className="w-full px-4 py-2.5 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
+                          />
+
+                          <p className="text-xs text-gray-400 mt-1">
+                            Separate each skill with a comma (e.g. React, JavaScript, Node.js).
+                          </p>
+                        </div>
+                      }
 
                       {/* Read-only role badge */}
                       <div className="flex items-center gap-3 p-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">

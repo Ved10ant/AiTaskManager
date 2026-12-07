@@ -1,6 +1,7 @@
 import express from "express";
 import { registerUser, loginUser, getProfile, updateProfile, changePassword, deleteAccount } from "../controllers/authController.js";
 import { protect } from "../middlewares/authMiddleware.js";
+import { googleAuth } from "../controllers/googleAuthController.js";
 
 const router = express.Router();
 
@@ -10,5 +11,6 @@ router.get("/profile", protect, getProfile);
 router.patch("/profile", protect, updateProfile);
 router.patch("/password", protect, changePassword);
 router.delete("/account", protect, deleteAccount);
+router.post("/google", googleAuth);
 
 export default router;

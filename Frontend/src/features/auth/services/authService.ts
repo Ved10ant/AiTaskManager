@@ -16,6 +16,11 @@ export interface RegisterPayload {
     skills?: string[];
 }
 
+export interface GoogleAuthPayload {
+    credential: string;
+    skills?: string[];
+}
+
 export interface AuthResponse {
     user: User;
     token: string;
@@ -45,6 +50,11 @@ export const loginUser = async (payload: LoginPayload): Promise<AuthResponse> =>
 
 export const registerUser = async (payload: RegisterPayload): Promise<AuthResponse> => {
     const res = await axiosInstance.post(endPoints.register, payload);
+    return res.data;
+};
+
+export const googleAuthLogin = async (payload: GoogleAuthPayload): Promise<AuthResponse> => {
+    const res = await axiosInstance.post(endPoints.googleAuth, payload);
     return res.data;
 };
 

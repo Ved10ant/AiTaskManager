@@ -1,6 +1,7 @@
 export const endPoints = {
     login: "/auth/login",
     register: "/auth/register",
+    googleAuth: "/auth/google",
     tasks: "/tasks",
     assignedTask: "/allocate",
     dashboardStates: "/admin/dashboard",

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import { loginUser, getProfile, registerUser } from "../services/authService";
-import type { RegisterPayload } from "../services/authService";
+import { loginUser, getProfile, registerUser, googleAuthLogin } from "../services/authService";
+import type { RegisterPayload, GoogleAuthPayload } from "../services/authService";
 import { useUserStore } from "../../../store/useUserStore";
 
 export const useAuth = () => {
@@ -16,6 +16,12 @@ export const useAuth = () => {
 
     const register = useCallback(async (payload: RegisterPayload) => {
         const data = await registerUser(payload);
+        setAuth(data.user, data.token);
+        return data;
+    }, [setAuth]);
+
+    const googleLogin = useCallback(async (payload: GoogleAuthPayload) => {
+        const data = await googleAuthLogin(payload);
         setAuth(data.user, data.token);
         return data;
     }, [setAuth]);
@@ -37,6 +43,7 @@ export const useAuth = () => {
     return {
         login,
         register,
+        googleLogin,
         logout,
         isAuthenticated,
         refreshProfile,

@@ -15,10 +15,6 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    password: {
-      type: String,
-      required: true,
-    },
     role: {
       type: String,
       enum: ['admin', 'employee'],
@@ -34,7 +30,7 @@ const userSchema = new mongoose.Schema(
     },
     currentWorkload: {
       type: Number,
-      default: 0, 
+      default: 0,
     },
     availabilityStatus: {
       type: String,
@@ -47,15 +43,24 @@ const userSchema = new mongoose.Schema(
       min: 0,
       max: 100,
     },
-    bio:{
+    bio: {
       type: String,
       max: 180,
       min: 0,
       default: '',
     },
-    avatar:{
+    avatar: {
       type: String,
       default: '',
+    },
+    googleId: {
+      type: String
+    },
+    password: {
+      type: String,
+      required: function () {
+        return !this.googleId;
+      }
     },
   },
   {
@@ -65,12 +70,15 @@ const userSchema = new mongoose.Schema(
 
 // Match user entered password to hashed password in database
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password || typeof enteredPassword !== 'string' || !enteredPassword) {
+    return false;
+  }
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
 // Encrypt password using bcrypt
 userSchema.pre('save', async function () {
-  if (!this.isModified('password')) {
+  if (!this.isModified('password') || !this.password) {
     return;
   }
 
