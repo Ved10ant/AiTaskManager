@@ -58,26 +58,26 @@ const LoginForm = () => {
         <div className="flex flex-col gap-5">
             <form onSubmit={handleLogin} className="flex flex-col gap-5">
                 <div className="flex flex-col gap-1.5">
-                    <label htmlFor="login-email" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Email address</label>
+                    <label htmlFor="login-email" className="text-sm font-medium text-neutral-300">Email address</label>
                     <input
                         id="login-email"
                         type="email"
                         placeholder="john@example.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
+                        className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-[#f6c9c9]/60 focus:outline-none focus:ring-2 focus:ring-[#f6c9c9]/20 transition-colors"
                         required
                     />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                    <label htmlFor="login-password" className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Password</label>
+                    <label htmlFor="login-password" className="text-sm font-medium text-neutral-300">Password</label>
                     <input
                         id="login-password"
                         type="password"
                         placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:text-white dark:placeholder:text-neutral-500"
+                        className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:border-[#f6c9c9]/60 focus:outline-none focus:ring-2 focus:ring-[#f6c9c9]/20 transition-colors"
                         required
                     />
                 </div>
@@ -85,7 +85,7 @@ const LoginForm = () => {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-2 rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-2 rounded-xl bg-white py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting ? "Signing in..." : "Login"}
                 </button>
@@ -94,9 +94,9 @@ const LoginForm = () => {
             {hasGoogleClientId && (
                 <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
-                        <span className="text-xs font-medium uppercase tracking-wider text-neutral-400">or</span>
-                        <div className="h-px flex-1 bg-neutral-200 dark:bg-neutral-800" />
+                        <div className="h-px flex-1 bg-white/10" />
+                        <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">or</span>
+                        <div className="h-px flex-1 bg-white/10" />
                     </div>
                     <div className="flex justify-center">
                         <GoogleLogin
