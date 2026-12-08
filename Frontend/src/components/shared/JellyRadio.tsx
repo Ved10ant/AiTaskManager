@@ -162,7 +162,7 @@ const JellyRadio: React.FC<JellyRadioProps> = ({
               mass,
               delay: Math.min(idx * (stagger / 1000), 0.35),
             }}
-            className={`relative inline-flex items-center justify-center gap-1.5 font-semibold select-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${SIZE_CLASSES[size]} ${
+            className={`relative inline-flex items-center justify-start gap-1.5 font-semibold select-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${SIZE_CLASSES[size]} ${
               item.disabled ? "cursor-not-allowed" : "cursor-pointer"
             }`}
             style={{

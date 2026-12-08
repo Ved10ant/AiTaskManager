@@ -53,7 +53,7 @@ const RegisterPage = () => {
                 </header>
 
                 {/* Main Hero + Register Card */}
-                <main className="my-auto grid grid-cols-1 items-center gap-12 py-10 lg:grid-cols-[1.15fr_430px] lg:gap-16">
+                <main className="my-auto grid grid-cols-1 items-center gap-12  lg:grid-cols-[1.15fr_430px] lg:gap-16">
 
                     {/* Left Editorial Copy */}
                     <div className="max-w-xl">
@@ -86,7 +86,7 @@ const RegisterPage = () => {
                     {/* Right Register Card */}
                     <div
                         id="register-card"
-                        className="dark w-full rounded-2xl border border-white/10 bg-[#14121b]/85 p-6 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-8"
+                        className="dark w-[500px] rounded-2xl border border-white/10 bg-[#14121b]/85 p-6 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-8"
                     >
                         <div className="mb-7 text-center">
                             <span className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-sm font-bold text-white">

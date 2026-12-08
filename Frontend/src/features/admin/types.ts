@@ -13,7 +13,7 @@ export interface AdminMember {
     createdAt?: string;
 }
 
-export type MemberProfileData = Pick<AdminMember, "name"> & Partial<AdminMember>;
+export type MemberProfileData = Pick<AdminMember, "_id" | "name"> & Partial<Omit<AdminMember, "_id" | "name">>;
 
 export interface TaskRequestRecord {
     _id: string;

@@ -1,10 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Calendar, Award, Star, Mail, Shield, Briefcase } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import axios from "axios";
 import { deleteTask } from "../../tasks/services/taskService";
+import { deleteMemberProfile } from "../services/adminService";
 import type { MemberProfileData } from "../types";
+
 
 interface MemberProfileModalProps {
     isOpen: boolean;
@@ -14,6 +17,8 @@ interface MemberProfileModalProps {
 }
 
 export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, onClose, member, taskId }) => {
+    const [isDeleting, setIsDeleting] = useState(false);
+
     if (!member) return null;
 
     const handleDeleteTask = async () => {
@@ -25,6 +30,23 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
             window.location.reload();
         } catch {
             toast.error("Failed to delete task");
+        }
+    };
+
+    const handleDeleteProfile = async () => {
+        setIsDeleting(true);
+        try {
+            await deleteMemberProfile(member._id);
+            toast.success("Profile Deleted Successfully");
+            onClose();
+            window.location.reload();
+        } catch (error) {
+            const message = axios.isAxiosError<{ message?: string }>(error)
+                ? error.response?.data?.message
+                : undefined;
+            toast.error(message || "Failed to delete profile");
+        } finally {
+            setIsDeleting(false);
         }
     };
 
@@ -132,7 +154,10 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
 
                         <div className="flex gap-3 border-t border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
                             <button onClick={onClose} className="w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700">
-                                Close profile
+                                Close
+                            </button>
+                            <button onClick={handleDeleteProfile} disabled={isDeleting} className="w-full rounded-lg border border-neutral-200 bg-red-500 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700">
+                                {isDeleting ? "Deleting..." : "Delete Profile"}
                             </button>
                         </div>
                     </motion.div>

@@ -39,10 +39,10 @@ const SKILL_OPTIONS: JellyRadioItemObj[] = [
     { value: "Java", label: "Java", icon: <Terminal size={14} /> },
     { value: "Flutter", label: "Flutter", icon: <Layers size={14} /> },
     { value: "MongoDB", label: "MongoDB", icon: <Database size={14} /> },
-    { value: "Tailwind CSS", label: "Tailwind CSS", icon: <Palette size={14} /> },
+    { value: "Tailwind CSS", label: "Tailwind", icon: <Palette size={14} /> },
     { value: "Docker", label: "Docker", icon: <Box size={14} /> },
     { value: "AWS", label: "AWS", icon: <Cloud size={14} /> },
-    { value: "UI/UX Design", label: "UI/UX Design", icon: <Sparkles size={14} /> },
+    { value: "UI/UX Design", label: "UI/UX", icon: <Sparkles size={14} /> },
 ];
 
 const slideVariants = {
@@ -330,7 +330,7 @@ const RegisterForm = () => {
                                 bounce={0.25}
                                 stagger={22}
                                 stiffness={580}
-                                className="grid grid-cols-2 sm:grid-cols-4"
+                                className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2.9 "
                             />
 
                             <div className="mt-2 flex flex-col sm:flex-row gap-3">

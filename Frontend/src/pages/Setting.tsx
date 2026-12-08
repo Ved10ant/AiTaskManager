@@ -343,7 +343,9 @@ const Setting: React.FC = () => {
 
                       <div className="flex-1 text-center sm:text-left">
                         <p className="text-sm font-medium text-gray-900 dark:text-white">{user?.name}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 capitalize">{user?.role}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 capitalize">Role: {user?.role}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 capitalize">Skills: {user?.skills?.join(", ") || "No skills selected"}</p>
+                        
                         <div className="flex flex-wrap gap-2 mt-3 justify-center sm:justify-start">
                           <button
                             id="settings-choose-photo"

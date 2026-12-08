@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import User from "../models/User.js";
 import Task from "../models/Task.js";
 
@@ -142,5 +143,47 @@ export const updateRequestStatus = async (req, res) => {
     } catch (error) {
         console.error("Update request failed:", error.message);
         res.status(500).json({ message: "Failed to update request" });
+    }
+}
+
+export const deleteMember = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ message: "Invalid member ID" });
+        }
+
+        const member = await User.findById(id);
+        if (!member) {
+            return res.status(404).json({ message: "Member not found" });
+        }
+
+        if (member._id.equals(req.user._id)) {
+            return res.status(400).json({ message: "You cannot delete your own account from member management" });
+        }
+
+        if (member.role === "admin" && await User.countDocuments({ role: "admin" }) <= 1) {
+            return res.status(409).json({ message: "The last administrator account cannot be deleted" });
+        }
+
+        await Task.updateMany(
+            { assignedTo: member._id, status: { $ne: "completed" } },
+            { $set: { assignedTo: null, status: "pending" } }
+        );
+        await Task.updateMany(
+            { assignedTo: member._id, status: "completed" },
+            { $set: { assignedTo: null } }
+        );
+        await Task.updateMany(
+            { createdBy: member._id },
+            { $set: { createdBy: null } }
+        );
+        await TaskRequest.deleteMany({ user: member._id });
+        await User.findByIdAndDelete(member._id);
+
+        res.status(200).json({ message: "Member deleted successfully" });
+    } catch (error) {
+        console.error("Delete member failed:", error.message);
+        res.status(500).json({ message: "Failed to delete member" });
     }
 };

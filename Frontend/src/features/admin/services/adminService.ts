@@ -21,3 +21,8 @@ export const updateTaskRequestStatus = async (requestId: string, action: "approv
     const res = await axiosInstance.patch(`${endPoints.adminRequests}/${requestId}`, { action });
     return res.data;
 };
+
+export const deleteMemberProfile = async (memberId: string) => {
+    const res = await axiosInstance.delete(`${endPoints.members}/${memberId}`);
+    return res.data;
+};
