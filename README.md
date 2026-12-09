@@ -96,6 +96,9 @@ frontend origin, set `VITE_API_URL` to the deployed API base ending in `/api`, a
 set `VITE_SOCKET_URL` to the API host origin. The backend exposes `/health` for
 database-aware health checks. The production build and live database/API workflows
 must be verified in the target hosting environment before deployment.
+For this deployment, set Render's `FRONTEND_URL` to
+`https://ai-task-manager-tau-nine.vercel.app` (without a trailing slash). Multiple
+allowed origins can be comma-separated.
 
 ### Checks
 
