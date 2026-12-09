@@ -111,8 +111,8 @@ const RequestPage = () => {
                                 >
                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                         <div className="flex-1">
-                                            <div className="flex items-center gap-3 mb-2">
-                                                <h3 className="text-base font-semibold text-neutral-900 dark:text-white">
+                                            <div className="mb-2 flex flex-wrap items-center gap-2 sm:gap-3">
+                                                <h3 className="min-w-0 break-words text-base font-semibold text-neutral-900 dark:text-white">
                                                     {req.task?.title || "Deleted Task"}
                                                 </h3>
                                                 <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
@@ -128,7 +128,7 @@ const RequestPage = () => {
                                             </div>
                                             
                                             <div className="mt-1 flex flex-col gap-1 text-sm text-neutral-600 dark:text-neutral-400">
-                                                <p><span className="font-medium text-neutral-800 dark:text-neutral-200">Requested by:</span> {req.user?.name} ({req.user?.email})</p>
+                                                <p className="break-words"><span className="font-medium text-neutral-800 dark:text-neutral-200">Requested by:</span> {req.user?.name} ({req.user?.email})</p>
                                                 {req.task && (
                                                     <p className="max-w-2xl truncate text-neutral-500">{req.task.description}</p>
                                                 )}

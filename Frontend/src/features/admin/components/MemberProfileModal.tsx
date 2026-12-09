@@ -85,7 +85,7 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
                         </div>
 
                         <div className="space-y-6 overflow-y-auto p-5 sm:p-6">
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                 <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-950">
                                     <p className="mb-1 flex items-center gap-1 text-[10px] font-semibold uppercase text-neutral-500">
                                         <Mail size={12} /> Contact Email
@@ -119,7 +119,7 @@ export const MemberProfileModal: React.FC<MemberProfileModalProps> = ({ isOpen, 
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-3 gap-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <div className="rounded-xl border border-neutral-200 bg-white p-3 text-center dark:border-neutral-800 dark:bg-neutral-950">
                                     <Star className="mx-auto mb-1 text-neutral-500" size={16} />
                                     <p className="text-[10px] font-semibold uppercase text-neutral-500">Performance</p>

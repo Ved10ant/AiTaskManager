@@ -95,14 +95,14 @@ const AllocatedTask = () => {
                             >
                                 {/* User Header */}
                                 <div className="border-b border-neutral-200 p-5 dark:border-neutral-800">
-                                    <div className="flex items-start justify-between">
-                                        <div className="flex gap-4 items-center">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                                             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-200 text-base font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                                                 {record.user.name.charAt(0).toUpperCase()}
                                             </div>
-                                            <div>
-                                                <h3 className="text-base font-semibold text-neutral-900 dark:text-white">{record.user.name}</h3>
-                                                <p className="text-sm text-neutral-500">{record.user.email}</p>
+                                            <div className="min-w-0">
+                                                <h3 className="break-words text-base font-semibold text-neutral-900 dark:text-white">{record.user.name}</h3>
+                                                <p className="break-all text-sm text-neutral-500">{record.user.email}</p>
                                             </div>
                                         </div>
                                         <div className="flex flex-col items-center rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1.5 dark:border-neutral-700 dark:bg-neutral-950">

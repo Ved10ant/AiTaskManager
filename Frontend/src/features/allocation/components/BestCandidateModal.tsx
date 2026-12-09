@@ -102,15 +102,15 @@ const BestCandidateModal: React.FC<Props> = ({
 
                     {/* Header */}
                     <div className="border-b border-neutral-200 bg-neutral-50 p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-start justify-between gap-3">
 
-                            <div className="flex items-center gap-3">
+                            <div className="flex min-w-0 items-center gap-3">
                                 <div className="rounded-lg bg-neutral-200 p-2.5 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                                     <BrainCircuit className="h-5 w-5" />
                                 </div>
 
-                                <div>
-                                    <h2 className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">
+                                <div className="min-w-0">
+                                    <h2 className="break-words text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">
                                         AI Employee Recommendations
                                     </h2>
 
@@ -123,7 +123,7 @@ const BestCandidateModal: React.FC<Props> = ({
                             <button
                                 onClick={onClose}
                                 aria-label="Close recommendation"
-                                className="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+                                className="shrink-0 rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
                             >
                                 <X size={20} />
                             </button>
@@ -190,8 +190,8 @@ const BestCandidateModal: React.FC<Props> = ({
                         </div>
 
                         {/* Candidate Count */}
-                        <div className="flex items-center justify-between">
-                            <div>
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
                                 <h3 className="flex items-center gap-2 font-semibold text-neutral-900 dark:text-white">
                                     <Users size={17} />
                                     Eligible Employees

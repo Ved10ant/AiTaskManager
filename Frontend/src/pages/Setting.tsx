@@ -463,7 +463,7 @@ const Setting: React.FC = () => {
               {active === 'appearance' && (
                 <motion.div key="appearance" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
                   <Card title="Theme" subtitle="Choose between light and dark mode" icon={Palette} iconColor="text-purple-500">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {/* Light */}
                       <button
                         id="settings-theme-light"

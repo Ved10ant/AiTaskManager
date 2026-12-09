@@ -184,7 +184,7 @@ const DashboardPage = () => {
                 <div className="grid min-w-0  grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)]">
 
                     {/* Recent Tasks */}
-                    <section className="min-w-0 h-[600px] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
+                    <section className="max-h-[600px] min-w-0 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-5 xl:h-[600px]">
 
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 
@@ -222,7 +222,7 @@ const DashboardPage = () => {
 
                     {/* Requests */}
                     <div className="grid min-w-0 grid-cols-1 gap-5">
-                        <div className="min-w-0 h-[600px] overflow-y-auto"><AdminRequests /></div>
+                        <div className="max-h-[600px] min-w-0 overflow-y-auto xl:h-[600px]"><AdminRequests /></div>
                     </div>
 
                 </div>
@@ -230,7 +230,7 @@ const DashboardPage = () => {
             ) : (
 
                 /* Employee Dashboard */
-                <section className="min-w-0 h-[600px] overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
+                <section className="max-h-[600px] min-w-0 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-4 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-5 xl:h-[600px]">
 
                     <div className="mb-4">
                         <h2 className="text-base font-semibold">

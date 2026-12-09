@@ -100,10 +100,10 @@ export const TaskHistoryModal: React.FC<TaskHistoryModalProps> = ({ isOpen, onCl
                                                 : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
                                         }`}
                                     >
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-3 mb-2">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="mb-2 flex flex-wrap items-center gap-2 sm:gap-3">
                                                 <h3
-                                                    className={`font-bold text-lg ${
+                                                    className={`min-w-0 break-words text-lg font-bold ${
                                                         task.isDeleted ? "text-red-700 dark:text-red-300" : "text-neutral-900 dark:text-white"
                                                     }`}
                                                 >

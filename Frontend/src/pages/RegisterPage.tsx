@@ -30,7 +30,7 @@ const RegisterPage = () => {
                 />
             </div>
 
-            <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-6 py-6 sm:px-10 sm:py-8">
+            <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-4 py-5 sm:px-10 sm:py-8">
 
                 {/* Top Navigation Bar */}
                 <header className="flex items-center justify-between">
@@ -53,10 +53,10 @@ const RegisterPage = () => {
                 </header>
 
                 {/* Main Hero + Register Card */}
-                <main className="my-auto grid grid-cols-1 items-center gap-12  lg:grid-cols-[1.15fr_430px] lg:gap-16">
+                <main className="my-auto grid min-w-0 grid-cols-1 items-center gap-8 py-8 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-16">
 
                     {/* Left Editorial Copy */}
-                    <div className="max-w-xl">
+                    <div className="min-w-0 max-w-xl">
                         <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
                             Sign in and get your team moving faster
                         </h1>
@@ -86,7 +86,7 @@ const RegisterPage = () => {
                     {/* Right Register Card */}
                     <div
                         id="register-card"
-                        className="dark w-[500px] rounded-2xl border border-white/10 bg-[#14121b]/85 p-6 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-8"
+                        className="dark mx-auto w-full min-w-0 max-w-[500px] rounded-2xl border border-white/10 bg-[#14121b]/85 p-5 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-8"
                     >
                         <div className="mb-7 text-center">
                             <span className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-sm font-bold text-white">

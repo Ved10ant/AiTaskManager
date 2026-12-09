@@ -42,7 +42,37 @@ export const AdminMembers = () => {
                     />
                 </label>
             </div>
-            <div className="overflow-x-auto">
+            <div className="space-y-3 sm:hidden">
+                {filteredMembers.map((member) => (
+                    <article key={member._id} className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <h3 className="break-words font-medium text-neutral-900 dark:text-white">{member.name}</h3>
+                                <p className="break-all text-sm text-neutral-600 dark:text-neutral-400">{member.email}</p>
+                            </div>
+                            <button
+                                onClick={() => { setSelectedMember(member); setShowModal(true); }}
+                                aria-label={`View ${member.name}'s profile`}
+                                className="shrink-0 rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+                            >
+                                <ChevronRight size={18} />
+                            </button>
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                            <span className="rounded-full border border-neutral-200 bg-neutral-100 px-2 py-1 font-medium capitalize text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                                {(member.role || "employee").toUpperCase()}
+                            </span>
+                            <span className="text-neutral-600 dark:text-neutral-400">
+                                {member.currentWorkload ?? 0} tasks
+                            </span>
+                        </div>
+                    </article>
+                ))}
+                {filteredMembers.length === 0 && (
+                    <p className="py-8 text-center text-sm text-neutral-500">No team members match your search.</p>
+                )}
+            </div>
+            <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[560px] text-left text-sm">
                     <thead className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
                         <tr>

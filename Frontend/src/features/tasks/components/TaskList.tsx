@@ -200,9 +200,9 @@ export const TaskList = ({
                     setSelectedTask(task);
                     setIsTaskDetailOpen(true);
                 }} key={task._id} className="flex w-full cursor-pointer flex-col items-start justify-between gap-4 rounded-xl border border-neutral-200 bg-white p-4 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:bg-neutral-800/70 md:flex-row md:items-center">
-                    <div className="flex-1 w-full">
-                        <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-base font-semibold text-neutral-900 dark:text-white">{task.title}</h3>
+                    <div className="w-full min-w-0 flex-1">
+                        <div className="mb-2 flex flex-wrap items-center gap-2 sm:gap-3">
+                            <h3 className="min-w-0 break-words text-base font-semibold text-neutral-900 dark:text-white">{task.title}</h3>
                             <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${getPriorityColor(task.priority)}`}>
                                 {(task.priority || 'Normal').toUpperCase()}
                             </span>
