@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
     fetchTaskRequests,
     updateTaskRequestStatus,
@@ -14,25 +14,21 @@ export const AdminRequests = () => {
     const [search, setSearch] = useState("");
 
     // Fetch requests
-    const loadData = () => {
-        setLoading(true);
-
-        fetchTaskRequests()
-            .then((data) => {
-                setRequests(data);
-            })
-            .catch((err) => {
-                console.error("Failed to fetch requests", err);
-                toast.error("Failed to load requests");
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    };
+    const loadData = useCallback(async () => {
+        try {
+            const data = await fetchTaskRequests();
+            setRequests(data);
+        } catch (error) {
+            console.error("Failed to fetch requests", error);
+            toast.error("Failed to load requests");
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        loadData();
-    }, []);
+        void loadData();
+    }, [loadData]);
 
     // Approve or reject request
     const handleAction = async (
