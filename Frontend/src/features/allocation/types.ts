@@ -1,10 +1,15 @@
 export interface CandidateRecommendation {
     _id: string;
     name: string;
+    email?: string;
     skills?: string[];
     availabilityStatus?: "available" | "busy";
     performanceScore?: number;
     currentWorkload?: number;
+    score?: number;
+    skillMatch?: number;
+    workloadHours?: number;
+    projectedWorkloadHours?: number;
 }
 
 export interface TaskAIInsights {
@@ -15,6 +20,7 @@ export interface TaskAIInsights {
 
 export interface AllocationRecommendation {
     candidate: CandidateRecommendation | null;
+    candidates?: CandidateRecommendation[];
     score: number;
     reason?: string;
     aiInsights?: TaskAIInsights;

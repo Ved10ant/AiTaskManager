@@ -76,13 +76,12 @@ export const allocateTask = async (req, res) => {
         console.log(`Triggering AI Discovery for task: ${task.title}`);
         const result = await findBestCandidate(task);
         console.log("Best candidate discovered:", result.candidate?.name || "None");
-
-        if (!result.candidate) {
-            return res.status(404).json({ message: "No eligible employees found for this task profile." });
-        }
+        const candidates = result.candidates ??
+            (result.candidate ? [result.candidate] : []);
 
         res.status(200).json({
-            candidate: result.candidate,
+            candidates,
+            candidate: result.candidate ?? candidates[0] ?? null,
             score: result.score,
             aiInsights: result.aiInsights,
             reason: `AI Match: ${(result.aiInsights?.requiredSkills || []).join(", ") || "General Skills"} | Score: ${(result.score * 100).toFixed(1)}%`

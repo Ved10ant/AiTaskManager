@@ -8,14 +8,18 @@ import { TaskHistoryModal } from "../features/tasks/components/TaskHistoryModal"
 import { History, Plus, X } from "lucide-react";
 import { useUserStore } from "../store/useUserStore";
 import toast from "react-hot-toast";
+import axios from "axios";
 import SearchBar, {
     type TaskSortOption,
     type TaskViewMode
 } from "../features/tasks/components/SearchBar";
 import type { TaskMutation } from "../features/tasks/types";
 import type { AllocationRecommendation, CandidateRecommendation } from "../features/allocation/types";
-type CandidateSelection = AllocationRecommendation & { candidate: CandidateRecommendation; taskId: string };
-const TasksPage: React.FC = () => {
+type CandidateSelection = AllocationRecommendation & {
+    candidate: CandidateRecommendation;
+    candidates?: CandidateRecommendation[];
+    taskId: string;
+};const TasksPage: React.FC = () => {
     const user = useUserStore((state) => state.user);
     const { tasks, loading, error, loadData, createTask, updateTask, updateTaskStatus } =
         useTasks(user?.role === "admin");
@@ -35,21 +39,34 @@ const TasksPage: React.FC = () => {
         setCreating(true);
         try {
             const createdTask = await createTask(payload);
-            setShowCreateForm(false);
-            await loadData();
-
+            let allocationResult: AllocationRecommendation;
             try {
-                const allocationResult = await allocateTask(createdTask._id);
-                if (!allocationResult.candidate) {
-                    toast.error("Task created, but no eligible employee was found.");
-                    return;
-                }
-                setSelectedTask({ ...allocationResult, candidate: allocationResult.candidate, taskId: createdTask._id });
-                setShowBestCandidate(true);
+                allocationResult = await allocateTask(createdTask._id);
             } catch (allocationError) {
                 console.error("Task was created but recommendation failed", allocationError);
-                toast.error("Task created, but a recommendation could not be generated.");
+                const message = axios.isAxiosError<{ message?: string }>(allocationError)
+                    ? allocationError.response?.data?.message
+                    : undefined;
+                toast.error(message || "Task created, but a recommendation could not be generated.");
+                return;
             }
+
+            const candidates = allocationResult.candidates ??
+                (allocationResult.candidate ? [allocationResult.candidate] : []);
+
+            if (candidates.length === 0) {
+                toast.error("Task created, but no eligible employee was found.");
+                return;
+            }
+
+            setSelectedTask({
+                ...allocationResult,
+                candidate: candidates[0],
+                candidates,
+                taskId: createdTask._id,
+            });
+
+            setShowBestCandidate(true);
         } catch (createError) {
             console.error("Task creation failed", createError);
             toast.error("Failed to create task.");
@@ -64,19 +81,31 @@ const TasksPage: React.FC = () => {
     };
 
     const handleRecommend = async (taskId: string) => {
-        try {
-            const data = await getBestCandidate(taskId);
-            if (!data.candidate) {
-                toast.error("No eligible employee was found for this task.");
-                return;
-            }
-            setSelectedTask({ ...data, candidate: data.candidate, taskId });
-            setShowBestCandidate(true);
-        } catch (error) {
-            console.error("Failed to fetch recommendation", error);
-        }
-    }
+    try {
+        const data = await getBestCandidate(taskId);
 
+        const candidates = data.candidates ??
+            (data.candidate ? [data.candidate] : []);
+
+        if (candidates.length === 0) {
+            toast.error("No eligible employee was found for this task.");
+            return;
+        }
+
+        setSelectedTask({
+            ...data,
+            candidate: candidates[0],
+            candidates,
+            taskId,
+        });
+
+        setShowBestCandidate(true);
+
+    } catch (error) {
+        console.error("Failed to fetch recommendation", error);
+        toast.error("Failed to generate employee recommendations.");
+    }
+};
     const filteredTasks = useMemo(() => {
         const query = search.trim().toLowerCase();
         const priorityRank: Record<string, number> = { high: 3, medium: 2, low: 1 };

@@ -97,7 +97,7 @@ export const findBestCandidate = async (task) => {
 
     const taskChanged =
       JSON.stringify(normalizeSkills(task.requiredSkills)) !==
-        JSON.stringify(skillsForMatching) ||
+      JSON.stringify(skillsForMatching) ||
       task.difficulty !== difficulty ||
       Number(task.estimatedHours) !== estimatedHours;
 
@@ -109,29 +109,39 @@ export const findBestCandidate = async (task) => {
     }
 
     if (skillsForMatching.length === 0) {
+      console.warn("No allocation candidates: task has no required skills after normalization.");
       return { candidate: null, score: 0, aiInsights };
     }
 
-    const users = await User.find({
-      role: "employee",
-      availabilityStatus: "available",
-    }).select("name email skills availabilityStatus performanceScore currentWorkload");
+    const users = await User.find({ role: "employee" })
+      .select("name email skills availabilityStatus performanceScore currentWorkload");
 
     if (users.length === 0) {
+      console.warn("No allocation candidates: no employee accounts were found.");
       return { candidate: null, score: 0, aiInsights };
     }
 
-    const eligibleUsers = users.filter((user) => {
-      if (user.availabilityStatus !== "available") return false;
-
+    const skillMatchedUsers = users.filter((user) => {
       const { matchPercentage } = calculateSkillMatch(
         skillsForMatching,
         user.skills
       );
       return matchPercentage > 0;
     });
+    const availableUsers = users.filter(
+      (user) => user.availabilityStatus === "available"
+    );
+    const eligibleUsers = availableUsers.filter((user) =>
+      skillMatchedUsers.includes(user)
+    );
 
     if (eligibleUsers.length === 0) {
+      console.warn(
+        "No allocation candidates matched. " +
+        `Required skills: [${skillsForMatching.join(", ")}]; ` +
+        `employees: ${users.length}; available: ${availableUsers.length}; ` +
+        `skill matches: ${skillMatchedUsers.length}.`
+      );
       return { candidate: null, score: 0, aiInsights };
     }
 
@@ -149,6 +159,7 @@ export const findBestCandidate = async (task) => {
 
     let bestUser = null;
     let bestScore = -1;
+    let candidates = [];
 
     for (const user of eligibleUsers) {
       const { matchPercentage } = calculateSkillMatch(
@@ -166,7 +177,9 @@ export const findBestCandidate = async (task) => {
       );
       const existingWorkloadHours =
         workloadHoursByUser.get(String(user._id)) || 0;
+
       const projectedWorkloadHours = existingWorkloadHours + estimatedHours;
+
       const workloadFactor = Math.max(
         0,
         1 - projectedWorkloadHours / MAX_WORKLOAD_HOURS
@@ -178,20 +191,31 @@ export const findBestCandidate = async (task) => {
 
       console.log(
         `- Candidate ${user.name}: SkillMatch=${skillMatch.toFixed(2)}, ` +
-          `ProjectedWorkload=${projectedWorkloadHours}h, Score=${score.toFixed(2)}`
+        `ProjectedWorkload=${projectedWorkloadHours}h, Score=${score.toFixed(2)}`
       );
 
-      if (score > bestScore) {
-        bestScore = score;
-        bestUser = user;
-      }
+      const candidateData =
+        typeof user.toObject === "function" ? user.toObject() : user;
+      candidates.push({
+        ...candidateData,
+        score: Number((score * 100).toFixed(2)),
+        projectedWorkloadHours,
+        workloadhours: existingWorkloadHours,
+        skillMatch: skillMatch,
+      });
+      candidates.sort((a, b) => b.score - a.score);
     }
 
+    if (candidates.length === 0) {
+      return { candidate: null,candidates : [], score: 0, aiInsights };
+    }
     return {
-      candidate: bestUser,
-      score: bestScore,
+      candidate: candidates[0] || null,
+      candidates,
+      score: candidates[0]?.score / 100 || 0,
       aiInsights,
     };
+
   } catch (globalError) {
     console.error("Global error in findBestCandidate service:", globalError.message);
     throw globalError;
