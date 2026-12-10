@@ -4,8 +4,9 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../hooks/useAuth";
+import { getGoogleClientId } from "../../../config/env";
 
-const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+const hasGoogleClientId = Boolean(getGoogleClientId());
 
 const LoginForm = () => {
     const [email, setEmail] = useState("");

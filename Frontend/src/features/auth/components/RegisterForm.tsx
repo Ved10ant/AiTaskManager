@@ -23,8 +23,9 @@ import {
 import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../hooks/useAuth";
 import JellyRadio, { type JellyRadioItemObj } from "../../../components/shared/JellyRadio";
+import { getGoogleClientId } from "../../../config/env";
 
-const hasGoogleClientId = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+const hasGoogleClientId = Boolean(getGoogleClientId());
 
 const SKILL_OPTIONS: JellyRadioItemObj[] = [
     { value: "MERN Stack", label: "MERN Stack", icon: <Layers size={14} /> },

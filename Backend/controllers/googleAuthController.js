@@ -15,8 +15,8 @@ const getGoogleClient = (clientId) => {
 
 export const handleGoogleAuth = async (req, res, dependencies = {}) => {
     const {
-        clientId = process.env.GOOGLE_CLIENT_ID,
-        jwtSecret = process.env.JWT_SECRET,
+        clientId = process.env.GOOGLE_CLIENT_ID?.trim(),
+        jwtSecret = process.env.JWT_SECRET?.trim(),
         verifyToken,
         UserModel = User,
     } = dependencies;

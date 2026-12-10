@@ -9,6 +9,7 @@ import mongoose from "mongoose";
 import { createServer } from "http";
 import { Server } from "socket.io";
 import connectDB from "./config/db.js";
+import { createCorsOptions, parseAllowedOrigins } from "./config/cors.js";
 import User from "./models/User.js";
 import authRoutes from "./routes/authRoutes.js";
 import allocationRoutes from "./routes/allocationRoutes.js";
@@ -17,30 +18,11 @@ import taskRoutes from "./routes/taskRoutes.js";
 import { notFound, errorHandler } from "./middlewares/errorMiddleware.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const httpServer = createServer(app);
 
-const allowedOrigins = (process.env.FRONTEND_URL || "")
-  .split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
-
-if (process.env.NODE_ENV !== "production" && !allowedOrigins.includes("http://localhost:5173")) {
-  allowedOrigins.push("http://localhost:5173");
-}
-
-const corsOptions = {
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    const error = new Error(`Origin ${origin} is not allowed by CORS`);
-    error.statusCode = 403;
-    return callback(error);
-  },
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-};
+const allowedOrigins = parseAllowedOrigins(process.env.FRONTEND_URL);
+const corsOptions = createCorsOptions(allowedOrigins);
 
 const io = new Server(httpServer, { cors: corsOptions });
 
@@ -101,7 +83,7 @@ const startServer = async () => {
     throw new Error("JWT_SECRET must be configured");
   }
   if (process.env.NODE_ENV === "production" && allowedOrigins.length === 0) {
-    throw new Error("FRONTEND_URL must be configured in production");
+    console.warn("FRONTEND_URL is not configured; allowing localhost and *.vercel.app origins only");
   }
 
   await connectDB();

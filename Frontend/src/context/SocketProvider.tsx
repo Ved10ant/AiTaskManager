@@ -3,6 +3,7 @@ import { io } from "socket.io-client";
 import { useUserStore } from "../store/useUserStore";
 import toast from "react-hot-toast";
 import { SocketContext, type Notification } from "./SocketContext";
+import { getSocketUrl } from "../config/env";
 
 interface NotificationPayload {
     userId: string;
@@ -19,11 +20,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     useEffect(() => {
         if (!userId || !token) return;
 
-        const apiUrl = new URL(
-            import.meta.env.VITE_API_URL || "http://localhost:5001/api",
-            window.location.origin
-        );
-        const socketUrl = import.meta.env.VITE_SOCKET_URL || apiUrl.origin;
+        const socketUrl = getSocketUrl();
         const socket = io(socketUrl, {
             auth: { token },
         });
